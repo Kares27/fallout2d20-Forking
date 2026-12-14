@@ -861,3 +861,7 @@ TYPES.Item.special_ability: Zdolności Specjalne
 TYPES.Item.trait: Atut
 TYPES.Item.weapon_mod: Modyfikacje Broni
 TYPES.Item.weapon: Broń
+
+FALLOUT.MACRO.Error.ItemUnavailable: Ten przedmiot nie jest już dostępny na postaci.
+FALLOUT.MACRO.Error.ItemPermission: Nie masz uprawnień do użycia tego przedmiotu.
+FALLOUT.MACRO.Error.OwnedItemRequired: Przeciągnij przedmiot z karty postaci, aby utworzyć makro.

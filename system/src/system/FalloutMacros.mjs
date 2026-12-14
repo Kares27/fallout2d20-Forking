@@ -1,5 +1,23 @@
 export default class FalloutMacros {
 
+	static async useItem(uuid) {
+		const item = await fromUuid(uuid);
+		if (!item || !item.actor) {
+			return ui.notifications.warn(game.i18n.localize("FALLOUT.MACRO.Error.ItemUnavailable"));
+		}
+		if (!item.isOwner || !item.actor.isOwner) {
+			return ui.notifications.warn(game.i18n.localize("FALLOUT.MACRO.Error.ItemPermission"));
+		}
+		if (item.type === "weapon") {
+			return item.actor.sheet.rollWeapon(item);
+		}
+		if (item.type === "consumable") {
+			return item.actor.consumeItem(item);
+		}
+		return item.sendToChat();
+	}
+
+
 	// Work out which actor to use.  If the user running the macro is the GM use
 	// the selected token.
 	//
@@ -280,6 +298,24 @@ export default class FalloutMacros {
 }
 
 export async function createItemMacro(data, slot) {
-	// TODO Implement proper item macro creation
+	const item = data.uuid ? await fromUuid(data.uuid) : null;
+	if (!item?.actor) {
+		ui.notifications.warn(game.i18n.localize("FALLOUT.MACRO.Error.OwnedItemRequired"));
+		return false;
+	}
+
+	const command = `await fallout.macros.useItem(${JSON.stringify(item.uuid)});`;
+	let macro = game.macros.find(m =>
+		m.isOwner && m.type === "script" && m.command === command && m.name === item.name
+	);
+	if (!macro) {
+		macro = await Macro.create({
+			name: item.name,
+			type: "script",
+			img: item.img,
+			command,
+		});
+	}
+	await game.user.assignHotbarMacro(macro, slot);
 	return false;
 }

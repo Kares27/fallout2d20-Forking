@@ -697,6 +697,11 @@ export default class FalloutBaseActorSheet
 		const li = $(event.currentTarget).parents(".item");
 		const item = this.actor.items.get(li.data("item-id"));
 
+		return this.rollWeapon(item);
+	}
+
+	async rollWeapon(item) {
+
 		if (item.isWeaponBroken) {
 			return ui.notifications.warn(
 				game.i18n.localize("FALLOUT.ERRORS.ThisWeaponIsBroken")

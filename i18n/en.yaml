@@ -861,3 +861,7 @@ TYPES.Item.special_ability: Special Ability
 TYPES.Item.trait: Trait
 TYPES.Item.weapon_mod: Weapon Mod
 TYPES.Item.weapon: Weapon
+
+FALLOUT.MACRO.Error.ItemUnavailable: This item is no longer available on its actor.
+FALLOUT.MACRO.Error.ItemPermission: You do not have permission to use this item.
+FALLOUT.MACRO.Error.OwnedItemRequired: Drag an item from an actor sheet to create an item macro.
