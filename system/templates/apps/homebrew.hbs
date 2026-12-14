@@ -1,0 +1,15 @@
+<section class="standard-form">
+	<div class="form-group">
+		<label for="fallout-recover-ammo">{{localize "FALLOUT.Homebrew.RecoverAmmo"}}</label>
+		<div class="form-fields">
+			<input id="fallout-recover-ammo" name="recoverSpentAmmo" type="checkbox" {{checked recoverSpentAmmo}}>
+		</div>
+		<p class="hint">{{localize "FALLOUT.Homebrew.RecoverAmmoHint"}}</p>
+		{{#unless automaticAmmo}}
+			<p class="notification warning">{{localize "FALLOUT.Homebrew.AutomaticAmmoOff"}}</p>
+		{{/unless}}
+	</div>
+	<footer class="form-footer">
+		<button type="submit"><i class="fa-solid fa-save"></i> {{localize "FALLOUT.UI.SaveChanges"}}</button>
+	</footer>
+</section>

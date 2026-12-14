@@ -3,6 +3,24 @@
 @use "global";
 @use "utils";
 
+.active-effect-config .tab.changes {
+	.fallout-key-mode {
+		display: flex;
+		align-items: center;
+		gap: 0.4rem;
+	}
+
+	.key input[hidden] {
+		display: none;
+	}
+
+	.fallout-effect-key {
+		width: 100%;
+		min-width: 0;
+		text-overflow: ellipsis;
+	}
+}
+
 /* Styles limited to fallout sheets */
 .fallout {
 	@include meta.load-css('components');

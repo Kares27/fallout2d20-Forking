@@ -1,4 +1,5 @@
 import { FalloutModuleArtConfig } from "./apps/FalloutModuleArtConfig.mjs";
+import HomebrewSettings from "./apps/HomebrewSettings.mjs";
 
 export default function registerSettings() {
 	// -------------------
@@ -32,6 +33,23 @@ export default function registerSettings() {
 	// ====================
 	//  SETTINGS SUB-MENUS
 	// ====================
+
+	game.settings.registerMenu(SYSTEM_ID, "homebrew", {
+		name: "FALLOUT.Homebrew.Title",
+		label: "FALLOUT.Homebrew.Title",
+		hint: "FALLOUT.Homebrew.Hint",
+		icon: "fa-solid fa-flask",
+		type: HomebrewSettings,
+		restricted: true,
+	});
+
+	game.settings.register(SYSTEM_ID, "recoverSpentAmmo", {
+		name: "FALLOUT.Homebrew.RecoverAmmo",
+		scope: "world",
+		type: Boolean,
+		config: false,
+		default: false,
+	});
 
 	// -----------------
 	//  DYNAMIC ARTWORK

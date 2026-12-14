@@ -8,28 +8,21 @@ export function onManageActiveEffect(event, owner) {
 
 	const a = event.currentTarget;
 	const li = a.closest("li");
-	const effectId = li.dataset.effectId;
-
-	let effect = null;
-	if (owner.documentName === "Actor") {
-		effect = effectId
-			? owner.allApplicableEffects().find(effect => effect.id === effectId)
-			: null;
-	}
-	else if (owner.documentName === "Item") {
-		effect = effectId
-			? owner.transferredEffects.find(effect => effect.id === effectId)
-			: null;
+	// Copies of the same item can have identical embedded effect IDs.
+	const effects = owner.documentName === "Actor" ? owner.allApplicableEffects() : owner.effects;
+	const effect = Array.from(effects).find(e => e.uuid === li.dataset.effectUuid);
+	if (a.dataset.action !== "create" && !effect) {
+		return;
 	}
 
 	switch (a.dataset.action) {
 		case "create":
 			return owner.createEmbeddedDocuments("ActiveEffect", [{
-				"disabled": li.dataset.effectType === "inactive",
-				"duration.rounds": li.dataset.effectType === "temporary" ? 1 : undefined,
-				"icon": "icons/svg/aura.svg",
-				"name": "New Effect",
-				"origin": owner.uuid,
+				disabled: li.dataset.effectType === "inactive",
+				duration: li.dataset.effectType === "temporary" ? {value: 1, units: "rounds"} : {},
+				img: "icons/svg/aura.svg",
+				name: game.i18n.localize("FALLOUT.EffectNew"),
+				origin: owner.uuid,
 			}]);
 		case "edit":
 			return effect.sheet.render(true);
@@ -50,23 +43,23 @@ export function prepareActiveEffectCategories(effects) {
 	const categories = {
 		temporary: {
 			type: "temporary",
-			label: "Temporary Effects",
+			label: "FALLOUT.EffectTemporary",
 			effects: [],
 		},
 		passive: {
 			type: "passive",
-			label: "Passive Effects",
+			label: "FALLOUT.EffectPassive",
 			effects: [],
 		},
 		inactive: {
 			type: "inactive",
-			label: "Inactive Effects",
+			label: "FALLOUT.EffectInactive",
 			effects: [],
 		},
 	};
 
 	for (const e of effects) {
-		if (e.disabled) {
+		if (!e.active) {
 			categories.inactive.effects.push(e);
 		}
 		else if (e.isTemporary) {

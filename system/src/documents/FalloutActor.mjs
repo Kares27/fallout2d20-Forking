@@ -296,7 +296,7 @@ export default class FalloutActor extends Actor {
 						&& i.system.stashed === false
 				);
 				if (pow && !outfittedLocations[k]) {
-					outfittedLocations[k] = foundry.utils.duplicate(pow.toObject());
+					outfittedLocations[k] = foundry.utils.duplicate(pow.toObject(false));
 				}
 			}
 		}
@@ -312,7 +312,7 @@ export default class FalloutActor extends Actor {
 						&& i.system.stashed === false
 				);
 				if (armor && !outfittedLocations[k]) {
-					outfittedLocations[k] = foundry.utils.duplicate(armor.toObject());
+					outfittedLocations[k] = foundry.utils.duplicate(armor.toObject(false));
 				}
 			}
 		}
@@ -333,7 +333,7 @@ export default class FalloutActor extends Actor {
 			if (outfit) {
 				for (let [k, v] of Object.entries(outfit.system.location)) {
 					if (v) {
-						outfittedLocations[k] = foundry.utils.duplicate(outfit.toObject());
+						outfittedLocations[k] = foundry.utils.duplicate(outfit.toObject(false));
 					}
 				}
 			}
@@ -347,7 +347,7 @@ export default class FalloutActor extends Actor {
 			);
 
 			if (headgear) {
-				outfittedLocations.head = foundry.utils.duplicate(headgear.toObject());
+				outfittedLocations.head = foundry.utils.duplicate(headgear.toObject(false));
 			}
 		}
 
@@ -377,7 +377,7 @@ export default class FalloutActor extends Actor {
 					);
 				}
 				else if (!outfittedLocations[k] && v) {
-					outfittedLocations[k] = foundry.utils.duplicate(clothing.toObject());
+					outfittedLocations[k] = foundry.utils.duplicate(clothing.toObject(false));
 				}
 			}
 		}
@@ -584,7 +584,7 @@ export default class FalloutActor extends Actor {
 				);
 
 				if (armor && !outfittedLocations[k]) {
-					outfittedLocations[k] = foundry.utils.duplicate(armor.toObject());
+					outfittedLocations[k] = foundry.utils.duplicate(armor.toObject(false));
 				}
 			}
 		}
@@ -609,13 +609,14 @@ export default class FalloutActor extends Actor {
 						+ parseInt(plating.system.resistance.radiation);
 				}
 				else if (!outfittedLocations[k] && v) {
-					outfittedLocations[k] = foundry.utils.duplicate(plating.toObject());
+					outfittedLocations[k] = foundry.utils.duplicate(plating.toObject(false));
 				}
 			}
 		}
 
 		// ! SET BODY PARTS TO OUTFIT AND ADD CHARACTER BONUSES
 		for (let [k, bodyPart] of Object.entries(this.system.body_parts)) {
+			bodyPart.resistance.poison = parseInt(this.system.resistance.poison);
 			if (outfittedLocations[k]) {
 				bodyPart.resistance.physical =
 					parseInt(outfittedLocations[k].system.resistance.physical)
@@ -639,47 +640,10 @@ export default class FalloutActor extends Actor {
 
 	_getAvailableAmmoType(name) {
 		const ammoItems = this.items.filter(
-			i => i.name === name && i.type === "ammo"
+			i => i.type === "ammo" && i.name === name && i.shotsAvailable > 0
 		);
-
-		// Ensure we always use the ammo item with the least amount of shots
-		// remaining first.
-		ammoItems.sort((a, b) => {
-			const aTotalShots =
-				((a.system.quantity - 1) * a.system.shots.max) + a.system.shots.current;
-
-			const bTotalShots =
-				((b.system.quantity - 1) * b.system.shots.max) + b.system.shots.current;
-
-			if (aTotalShots > bTotalShots) {
-				return 1;
-			}
-			else if (bTotalShots > aTotalShots) {
-				return -1;
-			}
-			else {
-				return 0;
-			}
-		});
-
-		let shotsAvailable = 0;
-
-		if (ammoItems) {
-			shotsAvailable = ammoItems.reduce(
-				(accumulator, ammoItem) => {
-					const maxShots = ammoItem.system.shots.max;
-					const currentShots = ammoItem.system.shots.current;
-					const reserveQuantity = ammoItem.system.quantity - 1;
-
-					const shots = currentShots + (reserveQuantity * maxShots);
-
-					return accumulator + shots;
-				},
-				0
-			);
-		}
-
-		return [ammoItems, shotsAvailable];
+		ammoItems.sort((a, b) => a.shotsAvailable - b.shotsAvailable);
+		return [ammoItems, ammoItems.reduce((sum, item) => sum + item.shotsAvailable, 0)];
 	}
 
 	// Calculate Total Weight Of Items
@@ -1834,65 +1798,73 @@ export default class FalloutActor extends Actor {
 
 	// Reduce Ammo
 	async reduceAmmo(ammoName = "", roundsToUse = 0) {
-		const [ammoItems, shotsAvailable] = this._getAvailableAmmoType(ammoName);
+		const [ammoItems] = this._getAvailableAmmoType(ammoName);
+		const recover = game.settings.get(SYSTEM_ID, "recoverSpentAmmo");
 
-		if (shotsAvailable <= 0) {
-			return;
-		}
-
-		for (const ammoItem of ammoItems) {
-			if (roundsToUse === 0) {
+		for (const item of ammoItems) {
+			if (!(roundsToUse > 0)) {
 				break;
 			}
 
-			const currentShots = ammoItem.system.shots.current;
-			const currentCharges = ammoItem.system.charges.current;
-			const quantity = ammoItem.system.quantity;
+			// Only the first unit in a stack can be partially depleted.
+			const available = item.shotsAvailable;
+			const used = Math.min(available, roundsToUse);
+			roundsToUse -= used;
+			const remaining = available - used;
+			const capacity = Math.max(1, item.system.shots.max);
+			const quantity = Math.ceil(remaining / capacity);
+			const depleted = item.system.quantity - quantity;
 
-			const max = ammoItem.system.shots.max > 0
-				? ammoItem.system.shots.max
-				: 1;
-
-			const shotsAvailable = ((quantity - 1) * max) + currentShots;
-
-			let newCurrentShots = currentShots;
-			let newCurrentCharges = currentCharges;
-			let newQuantity = ammoItem.system.quantity;
-
-			if (roundsToUse >= shotsAvailable) {
-				roundsToUse -= shotsAvailable;
-
-				this.deleteEmbeddedDocuments("Item", [ammoItem._id]);
+			if (recover && depleted > 0) {
+				await this._keepSpentAmmo(item, depleted);
+			}
+			if (quantity === 0) {
+				await item.delete();
 				continue;
 			}
-			else {
-				newCurrentShots -= roundsToUse;
 
-				if (newCurrentShots <= 0) {
-					const overflow = Math.abs(newCurrentShots);
-					const usedQuantity = Math.floor(overflow / max) + 1;
-
-					newQuantity -= usedQuantity;
-					newCurrentShots = max - (overflow % max);
-
-					if (ammoItem.system.fusionCore) {
-						newCurrentCharges = Math.min(
-							ammoItem.system.charges.max,
-							Math.ceil(newCurrentShots / 50)
-						);
-					}
-				}
-
-				roundsToUse = 0;
+			const shots = remaining - ((quantity - 1) * capacity);
+			const changes = {
+				"system.shots.current": shots,
+				"system.quantity": quantity,
+			};
+			if (item.system.fusionCore) {
+				changes["system.charges.current"] = Math.min(
+					item.system.charges.max, Math.ceil(shots / 50)
+				);
 			}
-
-			await this.updateEmbeddedDocuments("Item", [{
-				"_id": ammoItem._id,
-				"system.charges.current": newCurrentCharges,
-				"system.shots.current": newCurrentShots,
-				"system.quantity": newQuantity,
-			}]);
+			await item.update(changes);
 		}
+	}
+
+	async _keepSpentAmmo(item, count) {
+		// Match by original name and capacity, independent of the client's language.
+		const existing = this.items.find(i =>
+			i.type === "ammo" && i.getFlag(SYSTEM_ID, "spentAmmo") === item.name
+			&& i.system.fusionCore === item.system.fusionCore
+			&& i.system.shots.max === item.system.shots.max
+			&& i.system.stashed === item.system.stashed
+		);
+		if (existing) {
+			return existing.update({"system.quantity": existing.system.quantity + count});
+		}
+
+		const depleted = item.system.fusionCore || item.system.shots.max > 1;
+		const key = depleted ? "FALLOUT.Homebrew.Depleted" : "FALLOUT.Homebrew.Casing";
+		const { system } = item.toObject();
+		system.quantity = count;
+		system.shots.max = item.system.shots.max;
+		system.shots.current = 0;
+		system.charges.max = item.system.charges.max;
+		system.charges.current = 0;
+		system.favorite = false;
+		return this.createEmbeddedDocuments("Item", [{
+			name: game.i18n.format(key, {name: item.name}),
+			img: item.img,
+			type: "ammo",
+			system,
+			flags: { [SYSTEM_ID]: { spentAmmo: item.name } },
+		}]);
 	}
 
 	async updateAddictions() {

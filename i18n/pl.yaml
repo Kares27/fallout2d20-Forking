@@ -208,6 +208,26 @@ FALLOUT.EffectCreate: Stwórz Efekt
 FALLOUT.EffectDelete: Usuń Efekt
 FALLOUT.EffectEdit: Edytuj Efekt
 FALLOUT.EffectToggle: Zaznacz Efekt
+FALLOUT.EffectNew: Nowy efekt
+FALLOUT.EffectChooseKey: Wybierz klucz
+FALLOUT.EffectNoKeys: Wpisz klucz ręcznie
+FALLOUT.EffectLuckPoints: Punkty szczęścia
+FALLOUT.EffectDefenseBonus: Premia do obrony
+FALLOUT.EffectMeleeBonus: Premia do obrażeń wręcz
+FALLOUT.EffectManualKeys: Wpisuj klucze ręcznie
+FALLOUT.EffectActor: Działa na aktora
+FALLOUT.EffectItem: Działa na ten przedmiot
+FALLOUT.EffectTemporary: Efekty tymczasowe
+FALLOUT.EffectPassive: Efekty pasywne
+FALLOUT.EffectInactive: Efekty nieaktywne
+FALLOUT.EffectTargetHint: Włącz przenoszenie w edytorze efektu, aby działał na aktora. Wyłącz je, aby efekt działał tylko na ten przedmiot.
+FALLOUT.Homebrew.Title: Homebrew Managment
+FALLOUT.Homebrew.Hint: Skonfiguruj dodatkowe zasady dla tego świata.
+FALLOUT.Homebrew.RecoverAmmo: Zachowuj łuski i rozładowaną amunicję
+FALLOUT.Homebrew.RecoverAmmoHint: Przy automatycznym odliczaniu amunicji każdy zużyty nabój pozostawia łuskę. Rdzenie fuzyjne i pozostałe przedmioty wielostrzałowe trafiają na osobny stos po całkowitym rozładowaniu.
+FALLOUT.Homebrew.AutomaticAmmoOff: Aby ta zasada działała, włącz Ammunition Calculation w ustawieniach systemu.
+FALLOUT.Homebrew.Casing: "{name} (łuska)"
+FALLOUT.Homebrew.Depleted: "{name} (rozładowane)"
 FALLOUT.equipped: Wyposażone
 FALLOUT.ERRORS.MagazineUsedMaximumTimes: That magazine benefit has already been used the maximum amount of times
 FALLOUT.ERRORS.NoCharacterTokenSelected: No character token selected

@@ -131,6 +131,7 @@ function registerDiceSettings() {
 }
 
 function registerDocumentClasses() {
+	CONFIG.ActiveEffect.documentClass = documents.FalloutActiveEffect;
 	CONFIG.Actor.documentClass = documents.FalloutActor;
 	CONFIG.Item.documentClass = documents.FalloutItem;
 }

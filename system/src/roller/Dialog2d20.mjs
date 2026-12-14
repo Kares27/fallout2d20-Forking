@@ -42,7 +42,7 @@ export class Dialog2d20 extends Dialog {
 		this.data.buttons.roll.callback=this.rollButton.bind(this);
 	}
 
-	rollButton() {
+	async rollButton() {
 		let attr = this.element.find('[name="attribute"]').val();
 		let skill = this.element.find('[name="skill"]').val();
 		let complication = this.element.find('[name="complication"]').val();
@@ -68,9 +68,9 @@ export class Dialog2d20 extends Dialog {
 			}
 
 			// REDUCE AMMO
-			if (this.item?.system?.ammo !== "") {
+			if (this.item?.system?.ammo) {
 				try {
-					this.actor.reduceAmmo(
+					await this.actor.reduceAmmo(
 						this.item.system.ammo,
 						this.item.system.ammoPerShot
 					);

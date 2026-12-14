@@ -56,6 +56,9 @@ export default class FalloutItem extends Item {
 		}
 
 		if (this.type === "ammo") {
+			if (this.getFlag(SYSTEM_ID, "spentAmmo") || this.system.quantity <= 0) {
+				return 0;
+			}
 			let shotsAvailable = (this.system.quantity - 1) * this.system.shots.max;
 			shotsAvailable += this.system.shots.current;
 
@@ -142,6 +145,8 @@ export default class FalloutItem extends Item {
 		// As with the actor class, items are documents that can have their data
 		// preparation methods overridden (such as prepareBaseData()).
 		super.prepareData();
+		this.overriddenFields = new Set();
+		this._applyItemEffects("initial");
 
 		switch (this.type) {
 			case "ammo":
@@ -153,6 +158,36 @@ export default class FalloutItem extends Item {
 			case "skill":
 				this._prepareSkillData();
 				break;
+		}
+		this._applyItemEffects("final");
+	}
+
+	// Foundry handles transferred effects during actor preparation.
+	_applyItemEffects(phase) {
+		const changes = [];
+		for (const effect of this.effects) {
+			if (effect.transfer || !effect.active || !effect.system.changes?.length) {
+				continue;
+			}
+			const replacementData = effect.getReplacementData(
+				this.getRollData() ?? {item: foundry.utils.deepClone(this.system)}
+			);
+			for (const change of effect.system.changes) {
+				if (!change.key?.startsWith("system.") || !effect.shouldApplyChange(change, {phase, replacementData})) {
+					continue;
+				}
+				changes.push({change, replacementData});
+			}
+		}
+
+		changes.sort((a, b) => a.change.priority - b.change.priority);
+		for (const {change, replacementData} of changes) {
+			const overrides = foundry.documents.ActiveEffect.implementation.applyChange(
+				this, change, {replacementData}
+			);
+			for (const key of Object.keys(overrides)) {
+				this.overriddenFields.add(key);
+			}
 		}
 	}
 

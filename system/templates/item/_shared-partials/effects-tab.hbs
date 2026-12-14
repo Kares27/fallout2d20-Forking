@@ -1,4 +1,5 @@
 <div class="tab effects flexcol" data-group="primary" data-tab="effects">
+	<p class="hint">{{localize "FALLOUT.EffectTargetHint"}}</p>
 	<ol class="items-list effects-list">
 		{{#each effects as |section sid|}}
 			<li
@@ -31,11 +32,19 @@
 					<li
 						class="item effect flexrow"
 						data-effect-id="{{effect.id}}"
+						data-effect-uuid="{{effect.uuid}}"
 					>
 						<div class="item-name effect-name flexrow">
 							<img class="item-image" src="{{activeEffectIcon effect}}" />
 							&nbsp;
-							<h4>{{effect.name}}</h4>
+							<h4>
+								{{effect.name}}
+								{{#if effect.transfer}}
+									<i class="fa-solid fa-user" data-tooltip="FALLOUT.EffectActor"></i>
+								{{else}}
+									<i class="fa-solid fa-box" data-tooltip="FALLOUT.EffectItem"></i>
+								{{/if}}
+							</h4>
 						</div>
 						<div class="effect-source">
 							{{effect.sourceName}}

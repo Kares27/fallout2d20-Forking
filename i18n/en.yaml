@@ -208,6 +208,26 @@ FALLOUT.EffectCreate: Create Effect
 FALLOUT.EffectDelete: Delete Effect
 FALLOUT.EffectEdit: Edit Effect
 FALLOUT.EffectToggle: Toggle Effect
+FALLOUT.EffectNew: New Effect
+FALLOUT.EffectChooseKey: Select a key
+FALLOUT.EffectNoKeys: Enter a key manually
+FALLOUT.EffectLuckPoints: Luck points
+FALLOUT.EffectDefenseBonus: Defense bonus
+FALLOUT.EffectMeleeBonus: Melee damage bonus
+FALLOUT.EffectManualKeys: Enter keys manually
+FALLOUT.EffectActor: Applies to the actor
+FALLOUT.EffectItem: Applies to this item
+FALLOUT.EffectTemporary: Temporary effects
+FALLOUT.EffectPassive: Passive effects
+FALLOUT.EffectInactive: Inactive effects
+FALLOUT.EffectTargetHint: Enable transfer in the effect editor to affect the actor. Leave it off to affect only this item.
+FALLOUT.Homebrew.Title: Homebrew Managment
+FALLOUT.Homebrew.Hint: Configure optional rules for this world.
+FALLOUT.Homebrew.RecoverAmmo: Keep casings and depleted ammunition
+FALLOUT.Homebrew.RecoverAmmoHint: Automatic ammunition tracking keeps one casing per round. Fusion cores and other multi-shot items move to a separate stack when fully depleted.
+FALLOUT.Homebrew.AutomaticAmmoOff: Enable Ammunition Calculation in the system settings for this rule to work.
+FALLOUT.Homebrew.Casing: "{name} (Casing)"
+FALLOUT.Homebrew.Depleted: "{name} (Depleted)"
 FALLOUT.equipped: Equipped
 FALLOUT.ERRORS.MagazineUsedMaximumTimes: That magazine benefit has already been used the maximum amount of times
 FALLOUT.ERRORS.NoCharacterTokenSelected: No character token selected

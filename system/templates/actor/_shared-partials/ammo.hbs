@@ -40,6 +40,11 @@
 					</div>
 					<h4 class="resource-label">
 						{{this.name}}
+						{{#if this.system.fusionCore}}
+							<em data-tooltip="FALLOUT.TEMPLATES.Ammo.ChargesRemaining">
+								<i class="fa-solid fa-bolt"></i> {{this.system.charges.current}}/{{this.system.charges.max}}
+							</em>
+						{{/if}}
 						{{#ifCond this.system.shots.max ">" 1}}
 							<em>
 								({{this.system.shots.current}}/{{this.system.shots.max}})

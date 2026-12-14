@@ -382,10 +382,6 @@ export default class FalloutBaseActorSheet
 				}
 
 				await Item.updateDocuments(updateData, {parent: this.actor});
-
-				if (item.type === "apparel") {
-					this.actor._calculateCharacterBodyResistance();
-				}
 			}
 			else {
 				item.update({
@@ -572,10 +568,6 @@ export default class FalloutBaseActorSheet
 
 			if (updateData.length > 0) {
 				await Item.updateDocuments(updateData, {parent: this.actor});
-
-				if (this.actor.type === "character") {
-					this.actor._calculateCharacterBodyResistance();
-				}
 			}
 		}
 

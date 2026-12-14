@@ -10,3 +10,4 @@ system/packs/
 *.code-workspace
 fallout-compiled*
 foundry-config.yaml
+*.bat

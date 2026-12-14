@@ -6,6 +6,7 @@ import { initiativeHooks } from "../hooks/initiativeHooks.mjs";
 import { itemPilesReadyHook } from "../hooks/itemPilesReadyHook.mjs";
 import { preCreateItemHook } from "../hooks/preCreateItemHook.mjs";
 import { readyHook } from "../hooks/readyHook.mjs";
+import { renderActiveEffectConfigHook } from "../hooks/renderActiveEffectConfigHook.mjs";
 import { renderChatMessageHTMLHook } from "../hooks/renderChatMessageHTMLHook.mjs";
 import { settlementActorUpdateHooks } from "../hooks/settlementActorUpdateHooks.mjs";
 import { setupHook } from "../hooks/setupHook.mjs";
@@ -23,6 +24,7 @@ export const FalloutHooks = {
 			itemPilesReadyHook,
 			preCreateItemHook,
 			readyHook,
+			renderActiveEffectConfigHook,
 			renderChatMessageHTMLHook,
 			settlementActorUpdateHooks,
 			setupHook,

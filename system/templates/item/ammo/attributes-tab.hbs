@@ -29,6 +29,7 @@
 					class="num-short-3"
 					min="0"
 					name="system.charges.current"
+					{{#if flags.fallout.spentAmmo}}disabled{{/if}}
 					type="number"
 					value="{{system.charges.current}}"
 				/>
@@ -62,6 +63,7 @@
 				class="num-short-3"
 				min="0"
 				name="system.shots.current"
+				{{#if flags.fallout.spentAmmo}}disabled{{/if}}
 				type="number"
 				value="{{system.shots.current}}"
 			/>

@@ -114,7 +114,7 @@ export default class FalloutItemSheet
 					async: true,
 				}
 			),
-			effects: prepareActiveEffectCategories(item.transferredEffects),
+			effects: prepareActiveEffectCategories(item.effects),
 			FALLOUT: CONFIG.FALLOUT,
 			flags: item.flags,
 			isEmbedded: item.isEmbedded,
@@ -509,11 +509,14 @@ export default class FalloutItemSheet
 		html.find(".quantity-roll").click(this._rollQuantity.bind(this));
 
 		// Effects.
-		html.find(".effect-control").click(ev => {
-			if (this.item.isOwned) {
-				return ui.notifications.warn("Managing Active Effects within an Owned Item is not currently supported and will be added in a subsequent update.");
+		html.find(".effect-control").click(ev => onManageActiveEffect(ev, this.item));
+
+		// Avoid saving temporary bonuses into the item's base values.
+		html.find("[name]").each((i, field) => {
+			if (this.item.overriddenFields.has(field.name)) {
+				field.disabled = true;
+				field.dataset.tooltip = "FALLOUT.Actor.Warnings.ActiveEffectOverride";
 			}
-			onManageActiveEffect(ev, this.item);
 		});
 
 		// DON't LET NUMBER FIELDS EMPTY
@@ -1340,8 +1343,20 @@ export default class FalloutItemSheet
 		switch (this.item.type) {
 			case "ammo": {
 				const updateData = this._getSubmitData();
+				// Disabled fields are omitted from the form. Do not recalculate
+				// linked charge/shot counts from incomplete or modified values.
+				const modifiedCapacity = [...this.item.overriddenFields].some(key =>
+					key.startsWith("system.shots.") || key.startsWith("system.charges.")
+				);
+				if (modifiedCapacity) {
+					return this.item.update(updateData);
+				}
 
-				if (this.item.system.fusionCore) {
+				if (this.item.getFlag(SYSTEM_ID, "spentAmmo")) {
+					updateData["system.shots.current"] = 0;
+					updateData["system.charges.current"] = 0;
+				}
+				else if (this.item.system.fusionCore) {
 					const sourceCharges = this.item.system.charges;
 
 					updateData["system.shots.max"] =
@@ -1399,7 +1414,7 @@ export default class FalloutItemSheet
 				const updateData = this._getSubmitData();
 
 				const weaponType = updateData["system.weaponType"];
-				if (weaponType !== this.item.system.weaponType) {
+				if (weaponType !== undefined && weaponType !== this.item.system.weaponType) {
 					updateData["system.creatureAttribute"] =
 						CONFIG.FALLOUT.DEFAULT_CREATURE_WEAPON_ATTRIBUTE[
 							weaponType
