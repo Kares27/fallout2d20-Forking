@@ -222,6 +222,8 @@ FALLOUT.EffectPassive: Passive effects
 FALLOUT.EffectInactive: Inactive effects
 FALLOUT.EffectTargetHint: Enable transfer in the effect editor to affect the actor. Leave it off to affect only this item.
 FALLOUT.Homebrew.Title: Homebrew Managment
+FALLOUT.Homebrew.PowerArmorCriticalDamage: Power armor critical hits (5+)
+FALLOUT.Homebrew.PowerArmorCriticalDamageHint: A single hit dealing 5 or more damage after DR also marks the piece as Damaged. It stops protecting the wearer even with HP remaining. Turning this off leaves existing damage in place.
 FALLOUT.FrameHeat.Title: "Power armor overheating"
 FALLOUT.FrameHeat.Hint: "Enable heat on each item's Frame tab. Track heat manually on the actor sheet while the frame is equipped. Reaching the limit displays a warning."
 FALLOUT.FrameHeat.Enable: "Enable overheating"
@@ -377,6 +379,8 @@ FALLOUT.Item.PowerArmor.Attached: Attached
 FALLOUT.Item.PowerArmor.AttachedToFrame: Attached to Frame
 FALLOUT.Item.PowerArmor.Frame: Frame
 FALLOUT.Item.PowerArmor.IsFrame: Is Frame
+FALLOUT.Item.PowerArmor.Damaged: Damaged
+FALLOUT.Item.PowerArmor.Repair: A piece protects the wearer when it has at least 1 HP and Damaged is unchecked.
 FALLOUT.Item.PowerArmor.Pieces: Power Armor Pieces
 FALLOUT.Item.Warnings.Modded: This item has been modded. Disable all mods to edit.
 FALLOUT.LEVEL.CurrentXP: Current XP

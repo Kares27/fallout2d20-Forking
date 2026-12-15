@@ -1,4 +1,6 @@
-import { combatEnabled, locationName, locationTable, planDamage } from "./CombatDamage.mjs";
+import {
+	applyDamagePlan, combatEnabled, damageSummary, locationName, locationTable, planDamage,
+} from "./CombatDamage.mjs";
 
 const t = key => game.i18n.localize(`FALLOUT.Combat.${key}`);
 
@@ -27,8 +29,10 @@ function effectData(actor, condition) {
 		data.img = "icons/svg/shield.svg";
 		data.showIcon = CONST.ACTIVE_EFFECT_SHOW_ICON.NEVER;
 		data.system = {changes: [{
-			key: `system.body_parts.${part}.resistance.${type}`,
-			type: "add", value: -loss, phase: actor.isPlayerCharacter ? "final" : "initial",
+			key: condition.pieceId ? `system.resistance.${type}`
+				: `system.body_parts.${part}.resistance.${type}`,
+			type: "add", value: -loss,
+			phase: !condition.pieceId && actor.isPlayerCharacter ? "final" : "initial",
 		}]};
 	}
 	else if (id === "unconscious") {
@@ -119,8 +123,19 @@ async function tranquilizeTest(actor, difficulty) {
 }
 
 export async function applyConditions(actor, plan) {
-	if (plan.conditions.length) {
-		await actor.createEmbeddedDocuments("ActiveEffect", plan.conditions.map(c => effectData(actor, c)));
+	const effects = [];
+	for (const condition of plan.conditions) {
+		const effect = effectData(actor, condition);
+		if (condition.pieceId) {
+			const piece = actor.items.get(condition.pieceId);
+			await piece.createEmbeddedDocuments("ActiveEffect", [effect]);
+		}
+		else {
+			effects.push(effect);
+		}
+	}
+	if (effects.length) {
+		await actor.createEmbeddedDocuments("ActiveEffect", effects);
 	}
 	if (plan.test) {
 		await tranquilizeTest(actor, plan.test);
@@ -144,10 +159,10 @@ async function processTurn(actor, turn) {
 			}
 			const tick = {damage, effects: 0, impact: {traits: {}}};
 			const plan = planDamage(actor, tick, {part, type, injuries: data.injuries});
-			if (Object.keys(plan.changes).length) {
-				await actor.update(plan.changes);
-			}
-			ui.notifications.info(`${actor.name} · ${effect.name} · ${plan.rows[0].taken} ${game.i18n.localize(CONFIG.FALLOUT.DAMAGE_TYPES[type])}`);
+			await applyDamagePlan(actor, plan);
+			const kind = game.i18n.localize(CONFIG.FALLOUT.DAMAGE_TYPES[type]);
+			const result = `${effect.name} · ${plan.rows[0].taken} ${kind}`;
+			ui.notifications.info(`${damageSummary(actor, plan)} · ${result}`);
 		}
 		if (rounds > 1) {
 			const next = {

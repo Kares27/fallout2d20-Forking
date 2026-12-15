@@ -283,25 +283,7 @@ export default class FalloutActor extends Actor {
 			outfittedLocations[k] = false;
 		}
 
-		// ! CHECK POWER ARMOR PIECES
-		for (let [k, v] of Object.entries(outfittedLocations)) {
-			if (!v) {
-				let pow = this.items.find(
-					i => i.type === "apparel"
-						&& i.system.apparelType === "powerArmor"
-						&& i.system.equipped
-						&& i.system.powerArmor.powered
-						&& i.system.powerArmor.isFrame === false
-						&& i.system.location[k] === true
-						&& i.system.stashed === false
-				);
-				if (pow && !outfittedLocations[k]) {
-					outfittedLocations[k] = foundry.utils.duplicate(pow.toObject(false));
-				}
-			}
-		}
-
-		// ! CHECK ARMOR PIECES
+		// Calculate the wearer's DR independently of the outer power armor layer.
 		for (let [k, v] of Object.entries(outfittedLocations)) {
 			if (!v) {
 				let armor = this.items.find(

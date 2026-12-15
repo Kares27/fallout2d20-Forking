@@ -73,6 +73,14 @@ export default function registerSettings() {
 		onChange: refreshCombatCards,
 	});
 
+	game.settings.register(SYSTEM_ID, "powerArmorCriticalDamage", {
+		name: "FALLOUT.Homebrew.PowerArmorCriticalDamage",
+		scope: "world",
+		type: Boolean,
+		config: false,
+		default: true,
+	});
+
 	game.settings.register(SYSTEM_ID, "powerArmorHeat", {
 		name: "FALLOUT.FrameHeat.Title",
 		scope: "world",

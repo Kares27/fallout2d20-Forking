@@ -1,4 +1,6 @@
-import { captureImpact, combatEnabled, locationAt, planDamage } from "./CombatDamage.mjs";
+import {
+	applyDamagePlan, captureImpact, combatEnabled, damageSummary, locationAt, planDamage,
+} from "./CombatDamage.mjs";
 import { applyConditions } from "./CombatEffects.mjs";
 
 const t = key => game.i18n.localize(`FALLOUT.Combat.${key}`);
@@ -55,13 +57,11 @@ async function apply(message, choices, user) {
 	}
 	for (const {actor, token, part} of pending) {
 		const plan = planDamage(actor, roll, {type, part});
-		if (Object.keys(plan.changes).length) {
-			await actor.update(plan.changes, {falloutToken: token.uuid});
-		}
+		await applyDamagePlan(actor, plan, {falloutToken: token.uuid});
 		applied.push({uuid: actor.uuid});
 		await message.setFlag("fallout", "applied", applied.slice());
 		await applyConditions(actor, plan);
-		ui.notifications.info(`${actor.name} · HP ${plan.hp}/${plan.max}`);
+		ui.notifications.info(damageSummary(actor, plan));
 	}
 	return null;
 }

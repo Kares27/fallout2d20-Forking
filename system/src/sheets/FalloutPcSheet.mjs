@@ -1,4 +1,5 @@
 import FalloutBaseActorSheet from "./FalloutBaseActorSheet.mjs";
+import { preparePowerArmorDisplay } from "../system/PowerArmor.mjs";
 
 export default class FalloutPcSheet extends FalloutBaseActorSheet {
 
@@ -54,8 +55,11 @@ export default class FalloutPcSheet extends FalloutBaseActorSheet {
 		html.find(".power-armor-monitor-health-value").change(event => {
 			event.preventDefault();
 
-			const apparelId = $(event.currentTarget).data("itemId");
-			const newHealthValue = $(event.currentTarget).val();
+			if (!this.isEditable || !Number.isFinite(event.currentTarget.valueAsNumber)) {
+				return;
+			}
+			const apparelId = event.currentTarget.dataset.itemId;
+			const newHealthValue = Math.max(0, Math.trunc(event.currentTarget.valueAsNumber));
 
 			let apparel = this.actor.items.get(apparelId);
 
@@ -362,6 +366,7 @@ export default class FalloutPcSheet extends FalloutBaseActorSheet {
 
 		if (this.actor.isNotRobot) {
 			this._preparePowerArmor(context);
+			preparePowerArmorDisplay(context, this.actor);
 		}
 	}
 

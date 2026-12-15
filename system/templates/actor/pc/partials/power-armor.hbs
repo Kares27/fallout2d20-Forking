@@ -11,7 +11,7 @@
 		<div class="power-armor-status">
 			{{#each system.outfittedLocations as |location key|}}
 				{{> powerArmorHealth
-					location=(lookup ../system.outfittedLocations key)
+					piece=(lookup ../powerArmorLocations key)
 					key=key
 				}}
 			{{/each}}
@@ -25,23 +25,19 @@
 </div>
 
 {{#*inline "powerArmorHealth"}}
-	<div class="body-part {{key}}">
+	<div class="body-part {{key}}{{#if piece.damaged}} is-damaged{{/if}}"
+		 title="{{piece.name}}{{#if piece.damaged}} · {{localize 'FALLOUT.Item.PowerArmor.Damaged'}}{{/if}}">
 		<label>
-			{{#ifCond location.system.apparelType '===' 'powerArmor'}}
-				{{location.system.health.max}}
-			{{/ifCond}}
+			{{piece.max}}
 		</label>
 		<input
 			class="num-short-2 power-armor-monitor-health-value"
 			data-body-location="{{key}}"
-			data-item-id="{{location._id}}"
+			data-item-id="{{piece.id}}"
 			min="0"
 			type="number"
-			{{#ifCond location.system.apparelType '===' 'powerArmor'}}
-				value="{{location.system.health.value}}"
-			{{else}}
-				value=""
-			{{/ifCond}}
+			value="{{piece.hp}}"
+			{{#unless piece}}disabled{{/unless}}
 		>
 	</div>
 {{/inline}}

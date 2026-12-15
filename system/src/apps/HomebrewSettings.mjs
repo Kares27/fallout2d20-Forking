@@ -22,6 +22,7 @@ export default class HomebrewSettings extends HandlebarsApplicationMixin(Applica
 			...await super._prepareContext(options),
 			gridBasedGameplay: gridEnabled(),
 			powerArmorHeat: game.settings.get(SYSTEM_ID, "powerArmorHeat"),
+			powerArmorCriticalDamage: game.settings.get(SYSTEM_ID, "powerArmorCriticalDamage"),
 			bands,
 			rows: bands.map((label, index) => ({
 				label, index, limit: limits[index], start: index ? limits[index - 1] + 1 : minimum,
@@ -84,7 +85,8 @@ export default class HomebrewSettings extends HandlebarsApplicationMixin(Applica
 		const minimum = number("gridStart0");
 		await game.settings.set(SYSTEM_ID, "gridRanges", {minimum, limits, modifiers});
 		const toggles = [
-			"recoverSpentAmmo", "vehicleFuelGauge", "combatAutomation", "gridBasedGameplay", "powerArmorHeat",
+			"recoverSpentAmmo", "vehicleFuelGauge", "combatAutomation", "gridBasedGameplay",
+			"powerArmorHeat", "powerArmorCriticalDamage",
 		];
 		for (const key of toggles) {
 			await game.settings.set(SYSTEM_ID, key, form.elements[key].checked);

@@ -528,6 +528,11 @@ h5 {
 		background-color: rgba(0, 0, 0, 0.2);
 		width: 40px;
 
+		&.is-damaged {
+			background: rgba(149, 27, 21, 0.65);
+			box-shadow: inset 0 0 0 2px #ff7967;
+		}
+
 		&.armL {
 			position: absolute;
 			left: 0;

@@ -1,7 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { FALLOUT } from "../system/src/config.mjs";
-import { captureImpact, chatLocations, getTargets, locationAt, planDamage } from "../system/src/system/CombatDamage.mjs";
+import { applyDamagePlan, captureImpact, chatLocations, getTargets, locationAt, planDamage } from "../system/src/system/CombatDamage.mjs";
+import { preparePowerArmorDisplay } from "../system/src/system/PowerArmor.mjs";
 import { applyConditions, onDamageTurnEnd, testPersistent } from "../system/src/system/CombatEffects.mjs";
 import { bindDamageButtons, canApply, directTargets, applyDamageRequest } from "../system/src/system/CombatChat.mjs";
 import { rememberHealth, showHealthChange } from "../system/src/system/HealthText.mjs";
@@ -176,6 +177,210 @@ test("PC injuries keep treated slots and do not mutate sheet before confirmation
 	assert.deepEqual(slots, [1,0,0,0,0]);
 });
 
+function armoredTarget(hp = 10) {
+	const actor = target("character");
+	const frame = {
+		id: "F", type: "apparel",
+		system: {
+			apparelType: "powerArmor", equipped: true, stashed: false,
+			powerArmor: {powered: true, isFrame: true},
+		},
+	};
+	const helmet = {
+		id: "H", name: "Helmet", type: "apparel", flags: {fallout: {}},
+		system: {
+			apparelType: "powerArmor", equipped: true, stashed: false,
+			powerArmor: {powered: true, isFrame: false, frameId: frame.id}, location: {head: true},
+			health: {value: hp, max: 10}, resistance: {physical: 3, energy: 2, radiation: 1},
+		},
+	};
+	actor.system.body_parts.head.resistance.physical = 1;
+	actor.items.push(frame, helmet);
+	actor.updateEmbeddedDocuments = (type, updates) => {
+		assert.equal(type, "Item");
+		assert.equal(updates.length, 1);
+		const [update] = updates;
+		const item = actor.items.find(i => i.id === update._id);
+		assert.equal(item.system.powerArmor.isFrame, false);
+		item.system.health.value = update["system.health.value"];
+		if ("flags.fallout.powerArmorDamaged" in update) {
+			item.flags.fallout.powerArmorDamaged = update["flags.fallout.powerArmorDamaged"];
+		}
+	};
+	return {actor, helmet, frame};
+}
+
+test("without automatic critical damage, the sheet switches at zero HP or manual damage", async () => {
+	globalThis.Actor = class {};
+	globalThis.foundry = {utils: {duplicate: structuredClone}};
+	const {default: FalloutActor} = await import("../system/src/documents/FalloutActor.mjs");
+	const {actor, helmet} = armoredTarget();
+	const cap = {
+		name: "Cap", type: "apparel",
+		system: {
+			apparelType: "armor", equipped: true, stashed: false, location: {head: true},
+			resistance: {physical: 1, energy: 0, radiation: 0},
+		},
+		toObject() { return {name: this.name, system: this.system}; },
+	};
+	actor.items.push(cap);
+	actor.system.resistance.physical = 1;
+	FalloutActor.prototype._calculateCharacterBodyResistance.call(actor);
+	const sheet = () => {
+		const context = {system: structuredClone(actor.system)};
+		preparePowerArmorDisplay(context, actor);
+		return context;
+	};
+	assert.equal(sheet().system.body_parts.head.resistance.physical, 3);
+	assert.equal(actor.system.body_parts.head.resistance.physical, 2);
+	const hit = planDamage(actor, roll(8), physical);
+	assert.deepEqual(hit.changes, {});
+	assert.equal(hit.rows[0].wounds, 0);
+	assert.equal(helmet.system.health.value, 10);
+	await applyDamagePlan(actor, hit);
+	assert.equal(helmet.system.health.value, 5);
+	assert.equal(sheet().powerArmorLocations.head.damaged, false);
+	assert.equal(sheet().system.body_parts.head.resistance.physical, 3);
+	await applyDamagePlan(actor, planDamage(actor, roll(8), physical));
+	assert.equal(sheet().powerArmorLocations.head.damaged, true);
+	assert.equal(sheet().system.outfittedLocations.head.name, "Cap");
+	assert.equal(sheet().system.body_parts.head.resistance.physical, 2);
+	assert.equal(planDamage(actor, roll(6), physical).hp, 8);
+	helmet.flags.fallout.powerArmorDamaged = true;
+	helmet.system.health.value = 1;
+	assert.equal(sheet().powerArmorLocations.head.damaged, true);
+	assert.equal(planDamage(actor, roll(6), physical).hp, 8);
+	helmet.flags.fallout.powerArmorDamaged = false;
+	assert.equal(sheet().powerArmorLocations.head.damaged, false);
+	assert.equal(planDamage(actor, roll(6), physical).hp, 12);
+});
+
+test("T-45 critical damage marks the piece at 9/14, then uses wearer DR until repaired", async t => {
+	const {actor, helmet: chest} = armoredTarget(14);
+	chest.system.health.max = 14;
+	chest.system.location = {torso: true};
+	chest.system.resistance = {physical: 8, energy: 7, radiation: 9};
+	actor.system.body_parts.torso.resistance.physical = 2;
+	const torso = {type: "physical", part: "torso"};
+	let enabled = true;
+	t.mock.method(game.settings, "get", (_, key) => key === "powerArmorCriticalDamage" && enabled);
+	const hit = planDamage(actor, roll(13), torso);
+	assert.deepEqual(hit.changes, {});
+	assert.equal(hit.rows[0].wounds, 0);
+	assert.equal(hit.rows[0].taken, 5);
+	assert.equal(hit.damagedPieces[0].damaged, true);
+	await applyDamagePlan(actor, hit);
+	assert.equal(chest.system.health.value, 9);
+	assert.equal(chest.flags.fallout.powerArmorDamaged, true);
+	assert.equal(planDamage(actor, roll(6), torso).hp, 8);
+	enabled = false;
+	assert.equal(planDamage(actor, roll(6), torso).hp, 8);
+	chest.flags.fallout.powerArmorDamaged = false;
+	assert.equal(planDamage(actor, roll(6), torso).hp, 12);
+});
+
+test("power armor critical threshold uses a single hit after DR and Piercing, including Spread", async t => {
+	t.mock.method(game.settings, "get", (_, key) => key === "powerArmorCriticalDamage");
+	const {actor, helmet} = armoredTarget();
+	for (let i = 0; i < 2; i++) {
+		const hit = planDamage(actor, roll(7), physical);
+		await applyDamagePlan(actor, hit);
+		assert.equal(hit.damagedPieces[0].damaged, false);
+	}
+	assert.equal(helmet.system.health.value, 2);
+	helmet.system.health.value = 10;
+	const attack = roll(7, 1, {piercing_x: 1, spread: 1});
+	attack.impact.locations = [1, 2];
+	const plan = planDamage(actor, attack, physical);
+	assert.deepEqual(plan.rows.map(r => r.taken), [5, 3]);
+	assert.equal(plan.damagedPieces[0].hp, 5);
+	assert.equal(plan.hp, 9);
+});
+
+test("armor absorbs the entire last hit, only subsequent hits injure the wearer", async () => {
+	const {actor, helmet} = armoredTarget();
+	assert.equal(planDamage(actor, roll(3), physical).damagedPieces.length, 0);
+	for (const expected of [6, 2, 0]) {
+		const plan = planDamage(actor, roll(7), physical);
+		await applyDamagePlan(actor, plan);
+		assert.equal(helmet.system.health.value, expected);
+		assert.equal(plan.damagedPieces[0].damaged, expected === 0);
+		assert.equal(plan.hp, 12);
+	}
+	const next = planDamage(actor, roll(6), physical);
+	assert.equal(next.hp, 7);
+	assert.equal(next.rows[0].wounds, 1);
+});
+
+test("spread tracks shared piece HP once, then falls back to the wearer within the roll", () => {
+	const {actor, helmet} = armoredTarget(4);
+	helmet.system.location.torso = true;
+	actor.system.body_parts.torso.resistance.physical = 1;
+	const attack = roll(6, 2, {spread: 1, piercing_x: 1});
+	const plan = planDamage(actor, attack, physical);
+	assert.deepEqual(plan.rows.map(r => r.resistance), [3, 1, 0]);
+	assert.equal(plan.damagedPieces.length, 1);
+	assert.equal(plan.damagedPieces[0].hp, 0);
+	assert.equal(plan.hp, 6);
+	assert.equal(helmet.system.health.value, 4);
+});
+
+test("frames and inactive, stashed, unequipped or depleted pieces never protect", () => {
+	for (const change of [{powerArmor: {powered: true, isFrame: true}}, {powerArmor: {powered: false}},
+		{stashed: true}, {equipped: false}, {health: {value: 0}}, {location: {torso: true}}]) {
+		const {actor, helmet} = armoredTarget();
+		Object.assign(helmet.system, change);
+		assert.equal(planDamage(actor, roll(4), physical).hp, 9);
+	}
+});
+
+test("only pieces mounted on the active frame protect their locations", () => {
+	const {actor, helmet, frame} = armoredTarget();
+	for (const frameId of ["", "missing"]) {
+		helmet.system.powerArmor.frameId = frameId;
+		assert.equal(planDamage(actor, roll(4), physical).hp, 9);
+	}
+	helmet.system.powerArmor.frameId = frame.id;
+	frame.system.equipped = false;
+	assert.equal(planDamage(actor, roll(4), physical).hp, 9);
+	frame.system.equipped = true;
+	assert.equal(planDamage(actor, roll(4), physical).hp, 12);
+});
+
+test("radiation and Breaking affect the intact piece, not the wearer", async () => {
+	const {actor, helmet} = armoredTarget();
+	const plan = planDamage(actor, roll(4, 2, {breaking: 1}), {type: "radiation", part: "head"});
+	assert.equal(plan.rads, 0);
+	assert.deepEqual(plan.changes, {});
+	assert.equal(plan.damagedPieces[0].hp, 7);
+	actor.items.get = id => id === helmet.id ? helmet : null;
+	let effect;
+	helmet.createEmbeddedDocuments = (_, data) => { [effect] = data; };
+	await applyConditions(actor, plan);
+	assert.equal(effect.transfer, false);
+	assert.equal(effect.system.changes[0].key, "system.resistance.radiation");
+	assert.equal(effect.system.changes[0].value, -1);
+});
+
+test("persistent damage rechecks the piece each turn", async () => {
+	const {actor, helmet} = armoredTarget(1);
+	actor.update = changes => { actor.system.health.value = changes["system.health.value"]; };
+	actor.effects = [{
+		active: true, flags: {fallout: {onTurnEnd: {
+			id: "persistent", rounds: 2, damage: 4, ...physical,
+		}}},
+		update(change) { this.flags.fallout.onTurnEnd = change["flags.fallout.onTurnEnd"]; },
+		delete() { this.active = false; },
+	}];
+	const combat = {id: "A", combatants: new Map([["B", {actor}]])};
+	const tick = round => onDamageTurnEnd(combat, {round, turn: 1, combatantId: "B"}, {round, turn: 2});
+	await tick(1);
+	assert.equal(helmet.system.health.value, 0);
+	assert.equal(actor.system.health.value, 12);
+	await tick(2);
+	assert.equal(actor.system.health.value, 9);
+});
+
 test("freeze threshold, arc rounding, breaking and tranquilize", () => {
 	const actor = target("creature");
 	actor.system.body.value = 5;
@@ -308,6 +513,52 @@ test("active GM checks role, hidden tokens, uses the original roll and applies o
 	assert.equal(await applyDamageRequest(req, query), null);
 	assert.equal(await applyDamageRequest(req, query), "Already");
 	assert.equal(actor.system.health.value, 9);
+});
+
+test("chat applies each T-45 torso hit once and protects the wearer through the last HP", async t => {
+	const {actor, helmet} = armoredTarget();
+	const chest = structuredClone(helmet);
+	chest.id = "T";
+	chest.name = "T-45 Chest Piece";
+	chest.system.location = {torso: true};
+	chest.system.health = {value: 14, max: 14};
+	chest.system.resistance = {physical: 8, energy: 7, radiation: 9};
+	actor.system.body_parts.torso.resistance.physical = 2;
+	actor.items.push(chest);
+	actor.uuid = "Actor.Power";
+	const token = {uuid: "Scene.S.Token.Power", actor};
+	t.mock.method(globalThis, "fromUuidSync", () => token);
+	CONST.USER_ROLES = {PLAYER: 1};
+	game.settings.get = (_, key) => key === "applyDamageRole" ? 4 : key === "combatAutomation";
+	const cards = [13, 16, 20, 6].map(damage => {
+		const data = roll(damage);
+		data.impact.locations = [4];
+		data.diceFace = "d6";
+		data.impact.types = ["physical"];
+		return {
+			flags: {falloutroll: data, fallout: {}},
+			setFlag(scope, key, value) { this.flags[scope][key] = value; },
+		};
+	});
+	game.messages = new Map(cards.entries());
+	const apply = messageId => applyDamageRequest({messageId, choices: [{uuid: token.uuid}]},
+		{user: {role: 4, isGM: true}});
+	assert.equal(await apply(0), null);
+	assert.equal(await apply(0), "Already");
+	assert.deepEqual(chest.system.health, {value: 9, max: 14});
+	assert.equal(await apply(1), null);
+	assert.equal(chest.system.health.value, 1);
+	assert.equal(await apply(2), null);
+	assert.equal(chest.system.health.value, 0);
+	assert.equal(helmet.system.health.value, 10);
+	assert.equal(actor.system.health.value, 12);
+	actor.update = (changes, options) => {
+		assert.equal(options.falloutToken, token.uuid);
+		actor.system.health.value = changes["system.health.value"];
+	};
+	assert.equal(await apply(3), null);
+	assert.equal(chest.system.health.value, 0);
+	assert.equal(actor.system.health.value, 8);
 });
 
 test("even a GM uses the type and location saved on the damage card", async () => {

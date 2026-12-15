@@ -222,6 +222,8 @@ FALLOUT.EffectPassive: Efekty pasywne
 FALLOUT.EffectInactive: Efekty nieaktywne
 FALLOUT.EffectTargetHint: Włącz przenoszenie w edytorze efektu, aby działał na aktora. Wyłącz je, aby efekt działał tylko na ten przedmiot.
 FALLOUT.Homebrew.Title: Homebrew Managment
+FALLOUT.Homebrew.PowerArmorCriticalDamage: Trafienia krytyczne w pancerz wspomagany (5+)
+FALLOUT.Homebrew.PowerArmorCriticalDamageHint: Jeśli po odjęciu DR pojedynczy cios zada co najmniej 5 obrażeń, płyta traci HP i zostaje oznaczona jako uszkodzona. Przestaje chronić nawet przy dodatnim HP. Wyłączenie reguły nie naprawia płyt.
 FALLOUT.FrameHeat.Title: "Przegrzewanie pancerza wspomaganego"
 FALLOUT.FrameHeat.Hint: "Włącz licznik w zakładce Rama wybranego przedmiotu. Po założeniu ramy możesz ręcznie zmieniać nagrzanie na karcie aktora. Przy osiągnięciu limitu pojawi się ostrzeżenie."
 FALLOUT.FrameHeat.Enable: "Włącz przegrzewanie"
@@ -377,6 +379,8 @@ FALLOUT.Item.PowerArmor.Attached: Dołączone
 FALLOUT.Item.PowerArmor.AttachedToFrame: Dołączone do Ramy
 FALLOUT.Item.PowerArmor.Frame: Rama
 FALLOUT.Item.PowerArmor.IsFrame: Jest Ramą
+FALLOUT.Item.PowerArmor.Damaged: Uszkodzony element
+FALLOUT.Item.PowerArmor.Repair: Płyta chroni, gdy ma co najmniej 1 HP, a pole „Uszkodzony element” jest odznaczone.
 FALLOUT.Item.PowerArmor.Pieces: Elementy Pancerza Wspomaganego
 FALLOUT.Item.Warnings.Modded: This item has been modded. Disable all mods to edit.
 FALLOUT.LEVEL.CurrentXP: Obecne PD
