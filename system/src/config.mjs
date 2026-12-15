@@ -194,10 +194,10 @@ FALLOUT.DEFAULT_TOKENS = {
 };
 
 FALLOUT.FUEL_BY_NUMBER = {
-	0: "FALLOUT.TEMPLATES.conditions.quenched",
-	1: "FALLOUT.TEMPLATES.conditions.hydrated",
-	2: "FALLOUT.TEMPLATES.conditions.thirsty",
-	3: "FALLOUT.TEMPLATES.conditions.dehydrated",
+	0: "FALLOUT.VEHICLE.fuel.full",
+	1: "FALLOUT.VEHICLE.fuel.partial",
+	2: "FALLOUT.VEHICLE.fuel.reserve",
+	3: "FALLOUT.VEHICLE.fuel.empty",
 };
 
 FALLOUT.HIT_LOCATIONS = {

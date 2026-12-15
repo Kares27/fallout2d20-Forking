@@ -1,3 +1,5 @@
+import { testPersistent } from "./system/CombatEffects.mjs";
+
 /**
  * Manage Active Effect instances through the Actor Sheet via effect control buttons.
  * @param {MouseEvent} event      The left-click event on the effect control
@@ -24,6 +26,8 @@ export function onManageActiveEffect(event, owner) {
 				name: game.i18n.localize("FALLOUT.EffectNew"),
 				origin: owner.uuid,
 			}]);
+		case "stop-persistent":
+			return testPersistent(effect);
 		case "edit":
 			return effect.sheet.render(true);
 		case "delete":

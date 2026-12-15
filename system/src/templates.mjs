@@ -14,6 +14,7 @@ export default async function preloadHandlebarsTemplates() {
 		"systems/fallout/templates/actor/_shared-partials/biography.hbs",
 		"systems/fallout/templates/actor/_shared-partials/data-tab.hbs",
 		"systems/fallout/templates/actor/_shared-partials/effects-tab.hbs",
+		"systems/fallout/templates/actor/_shared-partials/frame-heat.hbs",
 		"systems/fallout/templates/actor/_shared-partials/header.hbs",
 		"systems/fallout/templates/actor/_shared-partials/material.hbs",
 		"systems/fallout/templates/actor/_shared-partials/materials.hbs",

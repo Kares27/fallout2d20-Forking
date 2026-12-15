@@ -1,5 +1,21 @@
 <section class="standard-form">
 	<div class="form-group">
+		<label for="fallout-combat">{{localize "FALLOUT.Combat.Automation"}}</label>
+		<div class="form-fields">
+			<input id="fallout-combat" name="combatAutomation" type="checkbox" {{checked combatAutomation}}>
+		</div>
+		<p class="hint">{{localize "FALLOUT.Combat.Hint"}}</p>
+	</div>
+	<div class="form-group">
+		<label for="fallout-apply-role">{{localize "FALLOUT.Combat.Role"}}</label>
+		<div class="form-fields">
+			<select id="fallout-apply-role" name="applyDamageRole">
+				{{selectOptions damageRoles selected=applyDamageRole localize=true}}
+			</select>
+		</div>
+		<p class="hint">{{localize "FALLOUT.Combat.RoleHint"}}</p>
+	</div>
+	<div class="form-group">
 		<label for="fallout-recover-ammo">{{localize "FALLOUT.Homebrew.RecoverAmmo"}}</label>
 		<div class="form-fields">
 			<input id="fallout-recover-ammo" name="recoverSpentAmmo" type="checkbox" {{checked recoverSpentAmmo}}>
@@ -9,6 +25,77 @@
 			<p class="notification warning">{{localize "FALLOUT.Homebrew.AutomaticAmmoOff"}}</p>
 		{{/unless}}
 	</div>
+	<div class="form-group">
+		<label for="fallout-frame-heat">{{localize "FALLOUT.FrameHeat.Title"}}</label>
+		<div class="form-fields">
+			<input id="fallout-frame-heat" name="powerArmorHeat" type="checkbox" {{checked powerArmorHeat}}>
+		</div>
+		<p class="hint">{{localize "FALLOUT.FrameHeat.Hint"}}</p>
+	</div>
+	<div class="form-group">
+		<label for="fallout-vehicle-fuel">{{localize "FALLOUT.Homebrew.VehicleFuelGauge"}}</label>
+		<div class="form-fields">
+			<input id="fallout-vehicle-fuel" name="vehicleFuelGauge" type="checkbox" {{checked vehicleFuelGauge}}>
+		</div>
+		<p class="hint">{{localize "FALLOUT.Homebrew.VehicleFuelGaugeHint"}}</p>
+	</div>
+	<div class="form-group">
+		<label for="fallout-fuel-style">{{localize "FALLOUT.Homebrew.VehicleFuelStyle"}}</label>
+		<div class="form-fields">
+			<select id="fallout-fuel-style" name="vehicleFuelStyle">
+				{{selectOptions fuelStyles selected=vehicleFuelStyle localize=true}}
+			</select>
+		</div>
+	</div>
+	<div class="form-group">
+		<label for="fallout-fuel-unit">{{localize "FALLOUT.Homebrew.VehicleFuelUnit"}}</label>
+		<div class="form-fields">
+			<select id="fallout-fuel-unit" name="vehicleFuelUnit">
+				{{selectOptions fuelUnits selected=vehicleFuelUnit localize=true}}
+			</select>
+		</div>
+		<p class="hint">{{localize "FALLOUT.Homebrew.VehicleFuelUnitHint"}}</p>
+	</div>
+	<div class="form-group">
+		<label for="fallout-grid">{{localize "FALLOUT.Grid.Title"}}</label>
+		<div class="form-fields">
+			<input id="fallout-grid" name="gridBasedGameplay" type="checkbox" {{checked gridBasedGameplay}}>
+		</div>
+		<p class="hint">{{localize "FALLOUT.Grid.Hint"}}</p>
+	</div>
+	<details class="grid-ranges" {{#if gridBasedGameplay}}open{{/if}}>
+		<summary>{{localize "FALLOUT.Grid.Ranges"}}</summary>
+		<p class="hint">{{localize "FALLOUT.Grid.TableHint"}}</p>
+		<table>
+			<thead>
+				<tr>
+					<th scope="col">{{localize "FALLOUT.Grid.Band"}}</th>
+					<th scope="col">{{localize "FALLOUT.Grid.From"}}</th>
+					<th scope="col">{{localize "FALLOUT.Grid.To"}}</th>
+					{{#each bands}}<th scope="col">{{localize this}}</th>{{/each}}
+				</tr>
+			</thead>
+			<tbody>
+				{{#each rows}}
+					<tr>
+						<th scope="row">{{localize label}}</th>
+						{{#if @last}}
+							<td colspan="2"><span data-extreme>{{start}}</span>+</td>
+						{{else}}
+							<td><input type="number" name="gridStart{{index}}" min="0" step="1" required
+								data-start="{{index}}" value="{{start}}" aria-label="{{localize label}} · {{localize 'FALLOUT.Grid.From'}}"></td>
+							<td><input type="number" name="gridLimit{{index}}" min="{{start}}" step="1" required
+								data-limit="{{index}}" value="{{limit}}" aria-label="{{localize label}} · {{localize 'FALLOUT.Grid.To'}}"></td>
+						{{/if}}
+						{{#each cells}}
+							<td><input type="number" name="gridMod{{../index}}_{{col}}" step="1" required
+								value="{{value}}" aria-label="{{localize ../label}} → {{localize label}}"></td>
+						{{/each}}
+					</tr>
+				{{/each}}
+			</tbody>
+		</table>
+	</details>
 	<footer class="form-footer">
 		<button type="submit"><i class="fa-solid fa-save"></i> {{localize "FALLOUT.UI.SaveChanges"}}</button>
 	</footer>

@@ -119,7 +119,7 @@ FALLOUT.BodyTypes.robot.armR: Arm 2
 FALLOUT.BodyTypes.robot.head: Optics
 FALLOUT.BodyTypes.robot.label: Robot
 FALLOUT.BodyTypes.robot.legL: Arm 3
-FALLOUT.BodyTypes.robot.legR: Main Body
+FALLOUT.BodyTypes.robot.legR: Thruster
 FALLOUT.BodyTypes.robot.torso: Main Body
 FALLOUT.BodyTypes.vehicle.chassis: Chassis
 FALLOUT.BodyTypes.vehicle.engine: Engine
@@ -222,6 +222,88 @@ FALLOUT.EffectPassive: Passive effects
 FALLOUT.EffectInactive: Inactive effects
 FALLOUT.EffectTargetHint: Enable transfer in the effect editor to affect the actor. Leave it off to affect only this item.
 FALLOUT.Homebrew.Title: Homebrew Managment
+FALLOUT.FrameHeat.Title: "Power armor overheating"
+FALLOUT.FrameHeat.Hint: "Enable heat on each item's Frame tab. Track heat manually on the actor sheet while the frame is equipped. Reaching the limit displays a warning."
+FALLOUT.FrameHeat.Enable: "Enable overheating"
+FALLOUT.FrameHeat.Current: "Heat"
+FALLOUT.FrameHeat.Max: "Heat limit"
+FALLOUT.FrameHeat.Overheated: "Overheated"
+FALLOUT.FrameHeat.Warning: "{name} has overheated!"
+FALLOUT.FrameHeat.Increase: "Increase heat"
+FALLOUT.FrameHeat.Decrease: "Reduce heat"
+FALLOUT.Grid.Title: "Grid Based Gameplay"
+FALLOUT.Grid.Hint: "In combat, move up to END spaces per turn or 2 × END with Sprint in the token movement menu. Ranged attacks use Defense plus the range modifier."
+FALLOUT.Grid.Ranges: "Range bands and difficulty modifiers"
+FALLOUT.Grid.TableHint: "Adjacent bounds update together. Rows show weapon range and columns show target distance. No modifier applies below the start of Close."
+FALLOUT.Grid.Band: "Range"
+FALLOUT.Grid.From: "From"
+FALLOUT.Grid.To: "To"
+FALLOUT.Grid.Sprint: "Sprint (2 × END)"
+FALLOUT.Grid.Limit: "Movement used: {used}/{limit} spaces. Remaining: {remaining}. Sprint limit: {sprint}."
+FALLOUT.Grid.NoOrigin: "Range unavailable. Select one attacking token on a gridded scene. Diff. uses Defense only."
+FALLOUT.AP.Passed: "Test passed"
+FALLOUT.AP.Failed: "Test failed"
+FALLOUT.AP.Denied: "You cannot claim AP from this roll."
+FALLOUT.AP.Claimed: "AP already claimed or the test has been rerolled."
+FALLOUT.AP.NoGM: "An active GM is required to claim AP."
+FALLOUT.AP.Full: "The party AP pool is full."
+FALLOUT.AP.Failure: "Could not confirm the AP award. Check the pool."
+FALLOUT.Combat.Automation: "Attack and damage automation"
+FALLOUT.Combat.Hint: "Compare successes with target Defense and apply damage from chat. Disabling also pauses end-of-turn effects."
+FALLOUT.Combat.Role: "Apply damage – minimum role"
+FALLOUT.Combat.RoleHint: "This role and higher can apply damage with one click. An active GM is required. Attackers can still roll their own damage."
+FALLOUT.Combat.Denied: "You do not have permission to apply this damage."
+FALLOUT.Combat.Busy: "Damage from this card is being applied."
+FALLOUT.Combat.NoGM: "An active GM is required to apply damage."
+FALLOUT.Combat.Stop: "Stop effect"
+FALLOUT.Combat.StopHint: "Spend a major action. Choose the attribute and skill specified by the GM. Difficulty equals the original number of effects."
+FALLOUT.Combat.Difficulty: "Difficulty"
+FALLOUT.Combat.Stopped: "Persistent damage stopped."
+FALLOUT.Combat.Continues: "Persistent damage continues."
+FALLOUT.Combat.PersistentType: "Persistent damage type"
+FALLOUT.Combat.SameType: "Same as attack"
+FALLOUT.Combat.Defense: "Defense"
+FALLOUT.Combat.Hit: "Hit"
+FALLOUT.Combat.Miss: "Miss"
+FALLOUT.Combat.FocusTarget: "Center the camera and ping this token for yourself"
+FALLOUT.Combat.TargetUnavailable: "This token is no longer on the current scene."
+FALLOUT.Combat.Roll: "Roll damage"
+FALLOUT.Combat.Apply: "Apply damage"
+FALLOUT.Combat.Already: "Damage from this card has already been resolved for this target."
+FALLOUT.Combat.NoTargets: "Target or select tokens to apply damage."
+FALLOUT.Combat.Missing: "Cannot use this weapon. Check the item and permissions."
+FALLOUT.Combat.Failure: "Could not finish applying damage. Check HP and effects before retrying."
+FALLOUT.Combat.Test: "Tranquilize test · difficulty"
+FALLOUT.Combat.ManualTest: "Test cancelled. Resolve Tranquilize manually."
+FALLOUT.Homebrew.VehicleFuelGauge: Vehicle fuel gauge
+FALLOUT.Homebrew.VehicleFuelUnit: Fuel gauge readout
+FALLOUT.Homebrew.FuelPercent: Percent (%)
+FALLOUT.Homebrew.FuelMiles: Miles (mi)
+FALLOUT.Homebrew.VehicleFuelUnitHint: "For miles or kilometers, enter remaining and full range. Changing the unit keeps the numbers you entered."
+FALLOUT.Homebrew.VehicleFuelStyle: Fuel gauge style
+FALLOUT.Homebrew.FuelBar: Segmented bar
+FALLOUT.Homebrew.FuelDial: Round Dial (Fallout)
+FALLOUT.Homebrew.FuelDialClassic: Round Dial (Classic)
+FALLOUT.Homebrew.FuelKilometers: Kilometers (km)
+FALLOUT.VEHICLE.fuel.range: Range (mi)
+FALLOUT.VEHICLE.fuel.rangeKm: Range (km)
+FALLOUT.VEHICLE.fuel.dialEmpty: Empty
+FALLOUT.VEHICLE.fuel.dialFull: Full
+FALLOUT.VEHICLE.fuel.type: Fuel type
+FALLOUT.VEHICLE.fuel.choose: Select or type
+FALLOUT.VEHICLE.fuel.gasoline: Gasoline
+FALLOUT.VEHICLE.fuel.diesel: Diesel
+FALLOUT.VEHICLE.fuel.ethanol: Ethanol
+FALLOUT.VEHICLE.fuel.fusionCell: Fusion Cell
+FALLOUT.VEHICLE.fuel.fusionCore: Fusion Core
+FALLOUT.Homebrew.VehicleFuelGaugeHint: "Show a gauge with current and maximum fuel for each vehicle."
+FALLOUT.VEHICLE.fuel.label: Fuel
+FALLOUT.VEHICLE.fuel.current: Current
+FALLOUT.VEHICLE.fuel.max: Max
+FALLOUT.VEHICLE.fuel.full: Full tank
+FALLOUT.VEHICLE.fuel.partial: Partially full
+FALLOUT.VEHICLE.fuel.reserve: Reserve
+FALLOUT.VEHICLE.fuel.empty: Empty tank
 FALLOUT.Homebrew.Hint: Configure optional rules for this world.
 FALLOUT.Homebrew.RecoverAmmo: Keep casings and depleted ammunition
 FALLOUT.Homebrew.RecoverAmmoHint: Automatic ammunition tracking keeps one casing per round. Fusion cores and other multi-shot items move to a separate stack when fully depleted.

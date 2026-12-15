@@ -111,6 +111,337 @@ input.chk-btn:checked + label {
 	text-transform: uppercase;
 }
 
+.frame-heat-config, .frame-heat {
+	display: grid;
+	align-items: center;
+	gap: 0.4rem 0.75rem;
+	padding: 0.5rem;
+	margin-bottom: 0.5rem;
+	background: #102b46;
+	color: $f-yellow-light;
+	font: bold 13px $font-primary;
+	border-left: 4px solid $f-orange;
+	.heat-warning {
+		color: #ff9987;
+		text-transform: uppercase;
+	}
+	input[type="number"] {
+		width: 3.25rem;
+		height: 1.65rem;
+		background: $f-vault-dark-blue;
+		border: 1px solid $f-blue;
+		text-align: center;
+	}
+}
+
+.frame-heat-config {
+	grid-template-columns: 1fr auto auto;
+	label { display: flex; align-items: center; gap: 0.4rem; }
+	.heat-warning { grid-column: 1 / -1; }
+}
+
+.frame-heat {
+	--heat-color: #ffb153;
+	grid-template-columns: minmax(0, 1fr) auto;
+	&.overheated { --heat-color: #ff7560; border-color: var(--heat-color); }
+	.heat-caption, .heat-controls {
+		display: flex;
+		align-items: center;
+		gap: 0.45rem;
+		white-space: nowrap;
+	}
+	.heat-caption {
+		grid-column: 1 / -1;
+		justify-content: space-between;
+		i { color: var(--heat-color); }
+		span {
+			overflow: hidden;
+			text-overflow: ellipsis;
+		}
+	}
+	.heat-track {
+		height: 0.8rem;
+		border: 1px solid var(--heat-color);
+		background: linear-gradient(90deg, var(--heat-color) var(--heat), transparent var(--heat));
+	}
+	.heat-controls button {
+		width: 1.65rem;
+		height: 1.65rem;
+		min-height: 0;
+		margin: 0;
+		padding: 0;
+		background: $f-vault-blue;
+		color: $f-yellow-light;
+		border: 1px solid $f-blue;
+		font-size: 18px;
+		&:disabled { opacity: 0.5; }
+		&:enabled:hover { background: $f-vault-dark-blue; border-color: $f-yellow-light; }
+	}
+}
+
+.power-armor-panel {
+	&:not(.with-heat) {
+		width: 139px;
+		margin-left: 19px;
+	}
+	&.with-heat {
+		min-width: 213px;
+		.box-header h4 { font: bold 13px/1.2 $font-primary; }
+		.power-armor-body {
+			display: grid;
+			grid-template-columns: 129px minmax(68px, 1fr);
+			gap: 6px;
+			align-items: center;
+		}
+	}
+}
+
+.power-armor-heat {
+	display: grid;
+	gap: 5px;
+	.frame-heat {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		grid-template-rows: auto auto auto minmax(56px, 1fr) auto;
+		justify-items: center;
+		min-height: 172px;
+		gap: 5px 4px;
+		padding: 6px 3px;
+		margin: 0;
+		border: 0;
+		font-size: 12px;
+		text-align: center;
+	}
+	.heat-caption {
+		grid-row: 2;
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		width: 100%;
+		gap: 2px;
+		strong {
+			color: var(--heat-color);
+			text-transform: none;
+			font: bold 10.5px/1.1 $font-primary;
+		}
+	}
+	.frame-heat:only-child .heat-caption span { display: none; }
+	.heat-track {
+		grid-area: 4 / 1 / 5 / -1;
+		position: relative;
+		width: 14px;
+		height: 100%;
+		background: linear-gradient(to top, var(--heat-color) var(--heat), transparent var(--heat));
+		&::before, &::after {
+			content: "";
+			position: absolute;
+			inset-block: 0;
+			width: 5px;
+			background: repeating-linear-gradient(to top, $f-blue 0 1px, transparent 1px 20%);
+			border-top: 1px solid $f-blue;
+		}
+		&::before { right: calc(100% + 4px); }
+		&::after { left: calc(100% + 4px); }
+	}
+	.heat-controls {
+		display: contents;
+		input, span {
+			grid-row: 1;
+			justify-self: end;
+		}
+		span:last-of-type { justify-self: start; }
+		input[type="number"] {
+			width: 100%;
+			max-width: 36px;
+			min-width: 0;
+			height: 23px;
+			padding: 0;
+			font-size: 13px;
+			appearance: textfield;
+			&::-webkit-inner-spin-button { appearance: none; }
+		}
+		button {
+			grid-column: 1 / -1;
+			width: 34px;
+			height: 22px;
+			&[data-heat-delta="1"] { grid-row: 3; }
+			&[data-heat-delta="-1"] { grid-row: 5; }
+		}
+	}
+}
+
+.vehicle-fuel {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) repeat(2, 4rem);
+	align-items: end;
+	gap: 0.5rem;
+	padding: 0.2rem;
+	font-variant-numeric: tabular-nums;
+
+	label {
+		display: grid;
+		gap: 0.2rem;
+		font-size: 0.75rem;
+		text-transform: uppercase;
+		text-align: center;
+	}
+
+	input[type="number"] {
+		width: 100%;
+		text-align: center;
+	}
+
+	.fuel-display {
+		--fuel-color: #9ce8ab;
+		display: grid;
+		grid-template-columns: 1fr auto;
+		align-items: center;
+		gap: 0.25rem;
+		padding: 0.25rem 0.4rem;
+		background: #102b46;
+		border-radius: 3px;
+		color: var(--fuel-color);
+		font-weight: bold;
+
+		&[data-state="2"] { --fuel-color: #ffce63; }
+		&[data-state="3"] { --fuel-color: #ff9083; }
+	}
+
+	.fuel-type {
+		grid-column: 1 / -1;
+		grid-template-columns: auto 1fr;
+		align-items: center;
+		gap: 0.6rem;
+
+		input {
+			width: 100%;
+			min-width: 0;
+			text-align: center;
+			text-transform: none;
+			&::placeholder { color: #b6cadd; }
+			&::-webkit-calendar-picker-indicator {
+				cursor: pointer;
+				opacity: 1;
+				filter: brightness(0) invert(1);
+			}
+		}
+	}
+
+	&.with-dial {
+		position: relative;
+		container-type: inline-size;
+		width: min(100%, 250px);
+		aspect-ratio: 1;
+		margin: 0.25rem auto;
+		grid-template-columns: 1fr 1fr;
+		grid-template-rows: 60.5% 14.25% 14.25% 11%;
+		gap: 0;
+		padding: 0;
+		color: $f-yellow-light;
+		--dial-face: #102b46;
+		--dial-trim: #{$f-blue};
+		--dial-input: #{$f-vault-dark-blue};
+
+		&[data-style="classic"] {
+			color: #151b21;
+			--dial-face: #ede9d9;
+			--dial-trim: #151b21;
+			--dial-ring: #a99f85;
+			--dial-reserve: #b52620;
+			--dial-dot: white;
+			--dial-strip: #151b21;
+			--dial-full: white;
+			--dial-input: #fffdf6;
+
+			.fuel-pointer {
+				path { fill: #ed3b24; stroke: #651913; }
+				circle { fill: #ff3722; stroke: #271b1a; }
+			}
+			.fuel-dial .fuel-readout {
+				font-family: $font-primary;
+				fill: #fffdf6;
+			}
+			.fuel-type input {
+				&::placeholder { color: #59564c; }
+				&::-webkit-calendar-picker-indicator { filter: brightness(0); }
+			}
+		}
+
+		.fuel-display {
+			position: absolute;
+			inset: 0;
+			display: block;
+			background: transparent;
+			padding: 0;
+			color: inherit;
+		}
+		.fuel-dial {
+			display: block;
+			width: 100%;
+			height: 100%;
+			font: bold 7.5px $font-primary;
+			text-transform: uppercase;
+			.dial-face {
+				fill: var(--dial-face);
+				stroke: var(--dial-trim);
+			}
+			.fuel-readout {
+				font: bold 11px $font-fixed;
+				text-transform: none;
+				fill: var(--fuel-color);
+			}
+		}
+
+		label {
+			position: relative;
+			font: bold 4.1cqw/1 $font-primary;
+			grid-template-columns: 1fr;
+			gap: 0.45cqw;
+			align-self: center;
+			min-width: 0;
+		}
+		input {
+			height: 9.2cqw;
+			padding: 0 0.25rem;
+			background: var(--dial-input);
+			border: 1px solid var(--dial-trim);
+			border-radius: 3px;
+			color: inherit;
+			&:focus { border-color: currentColor; }
+		}
+		.fuel-current, .fuel-max {
+			grid-row: 2;
+			width: 62%;
+			input { font: bold 6.2cqw $font-fixed; }
+		}
+		.fuel-current {
+			justify-self: end;
+			margin-right: 10%;
+			&::after {
+				content: "/";
+				position: absolute;
+				bottom: 0;
+				left: 100%;
+				width: 10cqw;
+				font: bold 6cqw/9.2cqw $font-primary;
+			}
+		}
+		.fuel-max { margin-left: 10%; }
+		.fuel-type {
+			grid-row: 3;
+			justify-self: center;
+			width: 51%;
+			input { font: 4.9cqw $font-primary; }
+		}
+	}
+	.fuel-track {
+		grid-column: 1 / -1;
+		height: 0.8rem;
+		border: 1px solid currentColor;
+		background:
+			repeating-linear-gradient(90deg, transparent 0 calc(10% - 1px), #102b46 calc(10% - 1px) 10%),
+			linear-gradient(90deg, currentColor var(--fill), transparent var(--fill));
+	}
+}
+
 .resource-row {
 	padding: 2px;
 	margin-bottom: 2px;

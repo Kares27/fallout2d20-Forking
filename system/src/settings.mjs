@@ -1,5 +1,26 @@
 import { FalloutModuleArtConfig } from "./apps/FalloutModuleArtConfig.mjs";
 import HomebrewSettings from "./apps/HomebrewSettings.mjs";
+import { isPowerFrame } from "./system/FrameHeat.mjs";
+import { DEFAULT_GRID_RANGES } from "./system/GridGameplay.mjs";
+
+function refreshCombatCards() {
+	const buttons = document.querySelectorAll(".fallout-apply-damage, .fallout-roll-damage");
+	for (const button of buttons) {
+		const id = button.closest("[data-message-id]")?.dataset.messageId;
+		const message = game.messages?.get(id);
+		if (message) {
+			ui.chat.updateMessage(message, {notify: false});
+		}
+	}
+}
+
+function refreshVehicleSheets() {
+	for (const sheet of Object.values(ui.windows)) {
+		if (sheet.actor?.isVehicle && sheet.document === sheet.actor) {
+			sheet.render(false);
+		}
+	}
+}
 
 export default function registerSettings() {
 	// -------------------
@@ -41,6 +62,99 @@ export default function registerSettings() {
 		icon: "fa-solid fa-flask",
 		type: HomebrewSettings,
 		restricted: true,
+	});
+
+	game.settings.register(SYSTEM_ID, "combatAutomation", {
+		name: "FALLOUT.Combat.Automation",
+		scope: "world",
+		type: Boolean,
+		config: false,
+		default: true,
+		onChange: refreshCombatCards,
+	});
+
+	game.settings.register(SYSTEM_ID, "powerArmorHeat", {
+		name: "FALLOUT.FrameHeat.Title",
+		scope: "world",
+		type: Boolean,
+		config: false,
+		default: false,
+		onChange: () => {
+			for (const sheet of Object.values(ui.windows)) {
+				const doc = sheet.document;
+				if (isPowerFrame(doc) || (doc?.documentName === "Actor" && doc.items.find(isPowerFrame))) {
+					sheet.render(false);
+				}
+			}
+		},
+	});
+
+	game.settings.register(SYSTEM_ID, "gridBasedGameplay", {
+		name: "FALLOUT.Grid.Title",
+		scope: "world",
+		type: Boolean,
+		config: false,
+		default: false,
+	});
+	game.settings.register(SYSTEM_ID, "gridRanges", {
+		name: "FALLOUT.Grid.Ranges",
+		scope: "world",
+		type: Object,
+		config: false,
+		default: DEFAULT_GRID_RANGES,
+	});
+
+	const roles = CONST.USER_ROLES;
+	game.settings.register(SYSTEM_ID, "applyDamageRole", {
+		name: "FALLOUT.Combat.Role",
+		scope: "world",
+		type: Number,
+		config: false,
+		default: roles.GAMEMASTER,
+		choices: {
+			[roles.GAMEMASTER]: "USER.RoleGamemaster",
+			[roles.ASSISTANT]: "USER.RoleAssistant",
+			[roles.TRUSTED]: "USER.RoleTrusted",
+			[roles.PLAYER]: "USER.RolePlayer",
+		},
+		onChange: refreshCombatCards,
+	});
+
+	game.settings.register(SYSTEM_ID, "vehicleFuelGauge", {
+		name: "FALLOUT.Homebrew.VehicleFuelGauge",
+		scope: "world",
+		type: Boolean,
+		config: false,
+		default: false,
+		onChange: refreshVehicleSheets,
+	});
+
+	game.settings.register(SYSTEM_ID, "vehicleFuelStyle", {
+		name: "FALLOUT.Homebrew.VehicleFuelStyle",
+		scope: "world",
+		type: String,
+		config: false,
+		default: "bar",
+		choices: {
+			bar: "FALLOUT.Homebrew.FuelBar",
+			dial: "FALLOUT.Homebrew.FuelDial",
+			classic: "FALLOUT.Homebrew.FuelDialClassic",
+		},
+		onChange: refreshVehicleSheets,
+	});
+
+	game.settings.register(SYSTEM_ID, "vehicleFuelUnit", {
+		name: "FALLOUT.Homebrew.VehicleFuelUnit",
+		scope: "world",
+		type: String,
+		config: false,
+		default: "percent",
+		choices: {
+			percent: "FALLOUT.Homebrew.FuelPercent",
+			miles: "FALLOUT.Homebrew.FuelMiles",
+			kilometers: "FALLOUT.Homebrew.FuelKilometers",
+		},
+		onChange: refreshVehicleSheets,
 	});
 
 	game.settings.register(SYSTEM_ID, "recoverSpentAmmo", {

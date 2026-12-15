@@ -1,4 +1,44 @@
 import FalloutBaseActorSheet from "./FalloutBaseActorSheet.mjs";
+import { captureImpact } from "../system/CombatDamage.mjs";
+
+// Convert a coarse fuel state only on first use or an explicit dropdown change.
+const FUEL_FRACTIONS = [1, 0.6, 0.2, 0];
+const FUEL_CURRENT = "flags.fallout.fuel.current";
+const FUEL_MAX = "flags.fallout.fuel.max";
+
+const FUEL_UNITS = {
+	miles: {suffix: "mi", label: "FALLOUT.VEHICLE.fuel.range"},
+	kilometers: {suffix: "km", label: "FALLOUT.VEHICLE.fuel.rangeKm"},
+};
+
+const DIAL_TICKS = Array.from({length: 21}, (_, i) => ({
+	angle: (i * 9) - 90,
+	major: i % 2 === 0,
+	reserve: i < 5,
+}));
+
+function fuelReadout(fuel, unit) {
+	const distance = FUEL_UNITS[unit];
+	return distance
+		? `${fuel.current.toLocaleString(game.i18n.lang)} ${distance.suffix}`
+		: `${fuel.percent}%`;
+}
+
+function getFuel(current, max, state) {
+	max = Number.isFinite(max) && max > 0 ? max : 100;
+	if (!Number.isFinite(current)) {
+		current = max * (FUEL_FRACTIONS[state] ?? 1);
+	}
+	current = Math.min(max, Math.max(0, current));
+	const ratio = current / max;
+	return {
+		current,
+		max,
+		percent: Math.round(ratio * 100),
+		angle: (ratio * 180) - 90,
+		state: ratio === 0 ? 3 : ratio <= 0.25 ? 2 : ratio < 1 ? 1 : 0,
+	};
+}
 
 export default class FalloutVehicleSheet extends FalloutBaseActorSheet {
 
@@ -44,6 +84,35 @@ export default class FalloutVehicleSheet extends FalloutBaseActorSheet {
 	activateListeners(html) {
 		super.activateListeners(html);
 
+		html.find(".vehicle-fuel input[type=number]").on("input change", event => {
+			const container = event.currentTarget.closest(".vehicle-fuel");
+			const currentInput = container.querySelector(`[name="${FUEL_CURRENT}"]`);
+			const max = container.querySelector(`[name="${FUEL_MAX}"]`).valueAsNumber;
+			if (!(max > 0)) {
+				return;
+			}
+			currentInput.max = max;
+			const current = currentInput.valueAsNumber;
+			if (!Number.isFinite(current)) {
+				return;
+			}
+			const fuel = getFuel(current, max);
+			// Don't discard fuel while the user is still typing a multi-digit capacity.
+			const editingMax = event.currentTarget.name === FUEL_MAX && event.type === "input";
+			if (!editingMax && current !== fuel.current) {
+				currentInput.value = fuel.current;
+			}
+			const meter = container.querySelector('[role="meter"]');
+			meter.setAttribute("aria-valuenow", fuel.current);
+			meter.setAttribute("aria-valuemax", fuel.max);
+			meter.dataset.state = fuel.state;
+			meter.style.setProperty("--fill", `${fuel.percent}%`);
+			const readout = fuelReadout(fuel, meter.dataset.unit);
+			meter.setAttribute("aria-valuetext", readout);
+			meter.querySelector(".fuel-readout").textContent = readout;
+			meter.querySelector(".fuel-pointer")?.setAttribute("transform", `rotate(${fuel.angle} 90 90)`);
+		});
+
 		html.find("[data-action='roll-vehicle-cover']").click(
 			async event => this._onVehicleCoverRoll(event)
 		);
@@ -61,6 +130,26 @@ export default class FalloutVehicleSheet extends FalloutBaseActorSheet {
 
 	async getData(options) {
 		const context = await super.getData(options);
+		context.vehicleFuelGauge = game.settings.get(SYSTEM_ID, "vehicleFuelGauge");
+		const tank = this.actor.getFlag(SYSTEM_ID, "fuel");
+		context.fuel = getFuel(tank?.current, tank?.max, context.system.fuel);
+		context.fuelUnit = game.settings.get(SYSTEM_ID, "vehicleFuelUnit");
+		const distance = context.vehicleFuelGauge && FUEL_UNITS[context.fuelUnit];
+		context.fuelLabel = distance?.label ?? "FALLOUT.VEHICLE.fuel.label";
+		context.fuel.readout = fuelReadout(context.fuel, context.fuelUnit);
+		context.fuel.type = tank?.type ?? "";
+		context.fuel.listId = this.appId;
+		context.fuel.types = [
+			"FALLOUT.VEHICLE.fuel.gasoline",
+			"FALLOUT.VEHICLE.fuel.diesel",
+			"FALLOUT.VEHICLE.fuel.ethanol",
+			"FALLOUT.VEHICLE.fuel.fusionCell",
+			"FALLOUT.VEHICLE.fuel.fusionCore",
+		];
+		context.fuel.style = game.settings.get(SYSTEM_ID, "vehicleFuelStyle");
+		if (["dial", "classic"].includes(context.fuel.style)) {
+			context.fuel.ticks = DIAL_TICKS;
+		}
 
 		const bodyPartData = this.actor.system.body_parts;
 
@@ -135,6 +224,24 @@ export default class FalloutVehicleSheet extends FalloutBaseActorSheet {
 
 
 	async _updateObject(event, formData) {
+		if (FUEL_CURRENT in formData && FUEL_MAX in formData) {
+			const tank = this.actor.getFlag(SYSTEM_ID, "fuel");
+			const fuel = getFuel(
+				formData[FUEL_CURRENT] ?? tank?.current,
+				formData[FUEL_MAX] > 0 ? formData[FUEL_MAX] : tank?.max,
+				this.actor.system.fuel
+			);
+			formData[FUEL_CURRENT] = fuel.current;
+			formData[FUEL_MAX] = fuel.max;
+			formData["system.fuel"] = fuel.state;
+		}
+		else if ("system.fuel" in formData && Number(formData["system.fuel"]) !== this.actor.system.fuel) {
+			const tank = this.actor.getFlag(SYSTEM_ID, "fuel");
+			const fuel = getFuel(null, tank?.max, formData["system.fuel"]);
+			formData[FUEL_CURRENT] = fuel.current;
+			formData[FUEL_MAX] = fuel.max;
+		}
+
 		for (const resistanceType of ["energy", "physical"]) {
 			const key = `_all_${resistanceType}`;
 			const val = formData[key] ?? null;
@@ -217,6 +324,7 @@ export default class FalloutVehicleSheet extends FalloutBaseActorSheet {
 			rollName: rollName,
 			diceNum: numOfDice,
 			actor: actorUUID,
+			impact: captureImpact(),
 		});
 	}
 

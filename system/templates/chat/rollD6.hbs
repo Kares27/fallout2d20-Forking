@@ -18,22 +18,37 @@
 			<strong>
 				{{localize 'FALLOUT.TEMPLATES.Damage_Effects'}}:
 			</strong>
-			{{{listDamageEffects weapon.system.damage.damageEffect}}}
+			{{{listDamageEffects damageEffects}}}
 		</p>
 		<div class="dices-result" style="display: flex; flex-wrap: wrap;">
 			{{#each results as |dice|}}
 				<span class="dice-icon d6 face-{{dice.face}}{{#if reroll}} reroll{{/if}}{{#ifCond effect '==' 1}} effect{{/ifCond}}" data-index="{{@index}}">&nbsp;</span>
 			{{/each}}
 		</div>
-		<div class="flexrow" style="gap: 4px;">
-			<button class="reroll-button">
-				{{localize "FALLOUT.TEMPLATES.Re_roll"}}
-				<span class="fo-pip-boy fo-blue"></span>
+		{{#each locationGroups}}
+			<div class="hit-location-label">
+				<strong>{{localize "FALLOUT.TEMPLATES.HitLocationLabel"}}</strong> {{labels}}
+				{{#if targets.length}}
+					<div class="fallout-targets">
+						{{#each targets}}
+							<span class="fallout-target hit" data-target-uuid="{{uuid}}">{{name}}</span>
+						{{/each}}
+					</div>
+				{{/if}}
+			</div>
+		{{/each}}
+		<div class="fallout-actions">
+			<button type="button" class="reroll-button">
+				<i class="fa-solid fa-rotate-right"></i> {{localize "FALLOUT.TEMPLATES.Re_roll"}}
 			</button>
-			<button class="add-button">
-				{{localize "FALLOUT.UI.Add"}}
-				<span class="fo-pip-boy fo-blue"></span>
+			<button type="button" class="add-button">
+				<i class="fa-solid fa-plus"></i> {{localize "FALLOUT.UI.Add"}}
 			</button>
 		</div>
+		{{#if impact}}
+			<button type="button" class="fallout-apply-damage" hidden>
+				<i class="fa-solid fa-heart-crack"></i> {{localize "FALLOUT.Combat.Apply"}}
+			</button>
+		{{/if}}
 	</div>
 </div>

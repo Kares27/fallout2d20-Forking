@@ -1,3 +1,8 @@
+import {
+	captureImpact, chatLocations, prepareAttack, rollLocations,
+} from "../system/CombatDamage.mjs";
+import { recoveryEffect } from "../system/CombatEffects.mjs";
+
 export class Roller2D20 {
 	dicesRolled = [];
 
@@ -15,7 +20,9 @@ export class Roller2D20 {
 		complication = 20,
 		dicenum = 2,
 		difficulty = 1,
+		recovery = null,
 		item = null,
+		attack = prepareAttack(actor, item),
 		rollLocation = false,
 		rollname = "Roll xD20",
 		skill = 0,
@@ -47,6 +54,9 @@ export class Roller2D20 {
 		}
 
 		const dicesRolled = await Roller2D20.parseD20Roll({
+			difficulty,
+			recovery,
+			attack,
 			actor: actor,
 			complicationTreshold,
 			critTreshold,
@@ -61,6 +71,10 @@ export class Roller2D20 {
 	}
 
 	static async parseD20Roll({
+		difficulty = 1,
+		apRoot = null,
+		recovery = null,
+		attack = null,
 		actor = null,
 		complicationTreshold = 20,
 		critTreshold = 1,
@@ -118,6 +132,10 @@ export class Roller2D20 {
 		});
 
 		await Roller2D20.sendToChat({
+			difficulty,
+			apRoot,
+			recovery,
+			attack,
 			actor: actor,
 			complicationTreshold: complicationTreshold,
 			critTreshold: critTreshold,
@@ -134,6 +152,12 @@ export class Roller2D20 {
 	}
 
 	static async rerollD20({
+		difficulty = 1,
+		apRoot = null,
+		recovery = null,
+		attack = null,
+		hitLocation = null,
+		hitLocationResult = null,
 		complicationTreshold = 20,
 		critTreshold = 1,
 		dicesRolled = [],
@@ -147,6 +171,10 @@ export class Roller2D20 {
 			return;
 		}
 
+		const effect = recoveryEffect(recovery);
+		if (recovery && !effect) {
+			return;
+		}
 		let numOfDice = rerollIndexes.length;
 		let formula = `${numOfDice}d20`;
 		let _roll = new Roll(formula);
@@ -155,7 +183,16 @@ export class Roller2D20 {
 
 		this.showDiceSoNice(_roll);
 
+		const weapon = attack ? fromUuidSync(attack.weapon) : null;
 		await Roller2D20.parseD20Roll({
+			difficulty,
+			apRoot,
+			recovery,
+			attack,
+			hitLocation,
+			hitLocationResult,
+			actor: effect?.parent ?? weapon?.actor,
+			item: weapon,
 			rollname: `${rollname} re-roll`,
 			roll: _roll,
 			successTreshold: successTreshold,
@@ -167,6 +204,10 @@ export class Roller2D20 {
 	}
 
 	static async sendToChat({
+		difficulty = 1,
+		apRoot = null,
+		recovery = null,
+		attack = null,
 		actor = null,
 		complicationTreshold = 20,
 		critTreshold = 1,
@@ -181,8 +222,39 @@ export class Roller2D20 {
 	}={}) {
 		let successesNum = Roller2D20.getNumOfSuccesses(dicesRolled);
 		let complicationsNum = Roller2D20.getNumOfComplications(dicesRolled);
+		// One AP award per test. For a multi-target attack the first target
+		// sets the difficulty. Old chat cards stored only Defense.
+		const first = attack?.targets[0];
+		difficulty = recovery?.difficulty ?? first?.difficulty ?? first?.defense ?? difficulty;
+		const passed = successesNum >= difficulty;
+		const surplus = Math.max(0, successesNum - difficulty);
+		if (attack) {
+			attack = {
+				...attack,
+				targets: attack.targets.map(t => ({
+					...t, hit: successesNum >= (t.difficulty ?? t.defense),
+				})),
+				location: hitLocationResult,
+			};
+			attack.hit = attack.targets.length
+				? attack.targets.some(t => t.hit)
+				: passed;
+		}
 
+		const effect = recoveryEffect(recovery);
+		const stopped = !!effect && successesNum >= recovery.difficulty;
+		const hitTargets = attack?.targets.filter(target => target.hit) ?? [];
+		const locationGroups = hitLocationResult
+			? chatLocations([hitLocationResult], hitTargets.length ? hitTargets : attack?.targets)
+			: [];
 		let rollData = {
+			locationText: locationGroups.map(group => group.labels).join(" · "),
+			difficulty,
+			passed,
+			surplus,
+			recovery: effect ? recovery : null,
+			stopped,
+			attack,
 			actor: actor,
 			complications: complicationsNum,
 			hitLocation: hitLocation,
@@ -200,6 +272,10 @@ export class Roller2D20 {
 		falloutRoll.complicationTreshold = complicationTreshold;
 		falloutRoll.critTreshold = critTreshold;
 		falloutRoll.diceFace = "d20";
+		falloutRoll.difficulty = difficulty;
+		falloutRoll.apRoot = apRoot;
+		falloutRoll.attack = attack;
+		falloutRoll.recovery = recovery;
 		falloutRoll.dicesRolled = dicesRolled;
 		falloutRoll.hitLocation= hitLocation;
 		falloutRoll.hitLocationResult = hitLocationResult;
@@ -218,6 +294,9 @@ export class Roller2D20 {
 		ChatMessage.applyMode(chatData, game.settings.get("core", "messageMode"));
 
 		await ChatMessage.create(chatData);
+		if (stopped && recoveryEffect(recovery)) {
+			await effect.delete();
+		}
 	}
 
 	static getNumOfSuccesses(results) {
@@ -237,11 +316,13 @@ export class Roller2D20 {
 	}
 
 	static async rollD6({
+		impact = null,
 		actor = null,
 		dicenum = 2,
 		rollname = "Roll D6",
 		weapon = null,
 	}={}) {
+		impact ??= weapon ? captureImpact() : null;
 		let formula = `${dicenum}dc`;
 		let roll = new Roll(formula);
 
@@ -250,6 +331,7 @@ export class Roller2D20 {
 		this.showDiceSoNice(roll);
 
 		return Roller2D20.parseD6Roll({
+			impact,
 			rollname: rollname,
 			roll: roll,
 			weapon: weapon,
@@ -258,6 +340,7 @@ export class Roller2D20 {
 	}
 
 	static async parseD6Roll({
+		impact = null,
 		actor = null,
 		addDice = [],
 		dicesRolled = [],
@@ -298,6 +381,7 @@ export class Roller2D20 {
 		}
 
 		await Roller2D20.sendD6ToChat({
+			impact,
 			actor: actor,
 			dicesRolled: dicesRolled,
 			rerollIndexes: rerollIndexes,
@@ -310,6 +394,7 @@ export class Roller2D20 {
 	}
 
 	static async rerollD6({
+		impact = null,
 		actor = null,
 		dicesRolled = [],
 		rerollIndexes = [],
@@ -330,6 +415,7 @@ export class Roller2D20 {
 		this.showDiceSoNice(_roll);
 
 		return Roller2D20.parseD6Roll({
+			impact,
 			actor: actor,
 			dicesRolled: dicesRolled,
 			rerollIndexes: rerollIndexes,
@@ -351,6 +437,7 @@ export class Roller2D20 {
 		let oldDiceRolled = falloutRoll.dicesRolled;
 
 		return Roller2D20.parseD6Roll({
+			impact: falloutRoll.impact,
 			rollname: newRollName,
 			roll: _roll,
 			dicesRolled: dicesRolled,
@@ -361,6 +448,7 @@ export class Roller2D20 {
 	}
 
 	static async sendD6ToChat({
+		impact = null,
 		actor = null,
 		dicesRolled = [],
 		rerollIndexes = [],
@@ -368,36 +456,39 @@ export class Roller2D20 {
 		rollname = "Roll D6",
 		weapon = null,
 	}={}) {
-		let damage = dicesRolled.reduce(
-			(a, b) => ({ result: a.result + b.result })
-		).result;
-
-		let effects = dicesRolled.reduce(
-			(a, b) => ({ effect: a.effect + b.effect })
-		).effect;
-
-		let weaponDamageTypesList = [];
-
-		if (weapon != null) {
-			weaponDamageTypesList = Object.keys(
-				weapon.system.damage.damageType
-			).filter(
-				dt => weapon.system.damage.damageType[dt]
-			);
-
-			// Check for Vicious damage effect and add to damage for each effect
-			// rolled
-			for (let de in weapon.system.damage.damageEffect) {
-				const effect = weapon.system.damage.damageEffect[de];
-
-				if (effect.value && de === "vicious") {
-					damage += effects;
-					break;
-				}
+		// Additional dice and rerolls belong to the same attack, even after an
+		// item has been changed or consumed.
+		const profile = weapon?.system.damage;
+		const damageEffects = impact?.damageEffects ?? profile?.damageEffect ?? {};
+		const weaponDamageTypesList = impact?.types ?? Object.keys(profile?.damageType ?? {})
+			.filter(key => profile.damageType[key]);
+		const traits = {};
+		for (const [key, effect] of Object.entries(damageEffects)) {
+			if (Number(effect.value) > 0) {
+				traits[key] = Number(effect.rank) || 1;
 			}
+		}
+		const effects = dicesRolled.reduce((sum, d) => sum + d.effect, 0);
+		const damage = dicesRolled.reduce((sum, d) => sum + d.result, 0)
+			+ (traits.vicious ? effects : 0);
+
+		if (impact) {
+			const spread = traits.spread ? effects : 0;
+			const locations = await rollLocations(impact.locations, 1 + spread);
+			impact = {
+				targets: impact.targets,
+				locations,
+				traits,
+				types: weaponDamageTypesList,
+				persistentType: impact.persistentType ?? weapon?.flags?.fallout?.persistentType ?? "",
+				damageEffects,
+			};
 		}
 
 		let rollData = {
+			locationGroups: impact ? chatLocations(impact.locations, impact.targets) : [],
+			impact,
+			damageEffects,
 			damage,
 			effects,
 			results: dicesRolled,
@@ -414,13 +505,14 @@ export class Roller2D20 {
 		let falloutRoll = {};
 		falloutRoll.damage = damage;
 		falloutRoll.diceFace = "d6";
+		falloutRoll.impact = impact;
 		falloutRoll.dicesRolled = dicesRolled;
 		falloutRoll.effects = effects;
 		falloutRoll.rerollIndexes = rerollIndexes;
 		falloutRoll.rollname = rollname;
 
-		const weaponData = foundry.utils.duplicate(weapon) ?? {};
-		weaponData.uuid = weapon?.uuid;
+		const weaponData = weapon ? {uuid: weapon.uuid} : null;
+		const source = actor && typeof actor === "string" ? fromUuidSync(actor) : actor;
 
 		const flags = {
 			actor: {actor},
@@ -435,7 +527,7 @@ export class Roller2D20 {
 			content: html,
 			flags,
 			roll,
-			speaker: ChatMessage.getSpeaker({actor: actor}),
+			speaker: ChatMessage.getSpeaker({actor: weapon?.actor ?? source?.actor ?? source}),
 			user: game.user.id,
 			whisper,
 		};

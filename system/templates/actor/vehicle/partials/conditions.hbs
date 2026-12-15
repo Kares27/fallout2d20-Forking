@@ -2,23 +2,84 @@
 	<ol class="items-list">
 		<li class="consumable flexrow items-header">
 			<div class="flexrow flexlarge item-name upperC">
-				{{localize 'FALLOUT.TEMPLATES.CONDITIONS'}}
+				{{localize fuelLabel}}
 			</div>
 		</li>
 
 		<li class="item" style="padding: 0.25rem;">
-			<div class="condition-meters text-center">
-				<i class="fa-solid fa-gas-pump" title="{{localize 'FALLOUT.TEMPLATES.conditions.fuel'}}"></i>
-				{{#select system.fuel}}
-					<select name="system.conditions.thirst" data-dtype="Number">
-						{{#each FALLOUT.CONDITIONS.fuel as |value key|}}
-							<option value="{{value}}">
-								{{localize (concat 'FALLOUT.TEMPLATES.conditions.' key)}}
-							</option>
+			{{#if vehicleFuelGauge}}
+				<div class="vehicle-fuel{{#if fuel.ticks}} with-dial{{/if}}" data-style="{{fuel.style}}">
+					<div class="fuel-display" data-state="{{fuel.state}}" role="meter"
+						data-unit="{{fuelUnit}}" aria-label="{{localize fuelLabel}}"
+						aria-valuemin="0" aria-valuemax="{{fuel.max}}" aria-valuenow="{{fuel.current}}"
+						aria-valuetext="{{fuel.readout}}" style="--fill: {{fuel.percent}}%">
+						{{#if fuel.ticks}}
+							<svg class="fuel-dial" viewBox="0 0 180 180" aria-hidden="true">
+								<circle cx="90" cy="90" r="88" class="dial-face" stroke-width="4"/>
+								<circle cx="90" cy="90" r="84" fill="none" stroke="var(--dial-ring, currentColor)" stroke-width="1"/>
+								{{#each fuel.ticks}}
+									<g transform="rotate({{angle}} 90 90)" stroke="{{#if reserve}}var(--dial-reserve, #ff8975){{else}}currentColor{{/if}}">
+										{{#if major}}
+											<circle cx="90" cy="13" r="3.5" fill="var(--dial-dot, #102b46)" stroke-width="1.25"/>
+											<path d="M90 21V40" stroke-width="4"/>
+										{{else}}
+											<path d="M90 22V35" stroke-width="2"/>
+										{{/if}}
+									</g>
+								{{/each}}
+								<g class="fuel-pointer" transform="rotate({{fuel.angle}} 90 90)">
+									<path d="M90 18L85 45H95Z" fill="#ff6648" stroke="#fddc96" stroke-width="1"/>
+									<circle cx="90" cy="13" r="5" fill="#ff5439" stroke="#fff1ba" stroke-width="1.4"/>
+								</g>
+								<g fill="currentColor" transform="translate(0 -5)">
+									<rect x="76" y="52" width="23" height="39" rx="3"/>
+									<rect x="79" y="55" width="17" height="12" rx="1" fill="var(--dial-face)"/>
+									<path d="M72 89H103V93H72Z M105 62L111 68V74H107L105 71Z"/>
+									<path d="M98 71Q104 71 104 77V84C104 90 111 90 111 84V69L103 60"
+										fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+								</g>
+								<path d="M6 95H174L172 108H8Z" fill="var(--dial-strip, #071d31)"/>
+								<path d="M7 95H173M9 108H171" stroke="var(--dial-trim)" stroke-width="0.8"/>
+								<text x="13" y="104" fill="#ff907c">{{localize "FALLOUT.VEHICLE.fuel.dialEmpty"}}</text>
+								<text x="167" y="104" fill="var(--dial-full, #9ce8ab)" text-anchor="end">{{localize "FALLOUT.VEHICLE.fuel.dialFull"}}</text>
+								<text x="90" y="105" class="fuel-readout" text-anchor="middle">{{fuel.readout}}</text>
+							</svg>
+						{{else}}
+							<i class="fa-solid fa-gas-pump" aria-hidden="true"></i>
+							<span class="fuel-readout">{{fuel.readout}}</span>
+							<div class="fuel-track"></div>
+						{{/if}}
+					</div>
+					<label class="fuel-current">
+						{{localize "FALLOUT.VEHICLE.fuel.current"}}
+						<input type="number" name="flags.fallout.fuel.current" data-dtype="Number"
+							min="0" max="{{fuel.max}}" step="any" value="{{fuel.current}}">
+					</label>
+					<label class="fuel-max">
+						{{localize "FALLOUT.VEHICLE.fuel.max"}}
+						<input type="number" name="flags.fallout.fuel.max" data-dtype="Number"
+							min="0.01" step="any" value="{{fuel.max}}">
+					</label>
+					<label class="fuel-type">
+						{{localize "FALLOUT.VEHICLE.fuel.type"}}
+						<input type="text" name="flags.fallout.fuel.type" value="{{fuel.type}}"
+							list="fuel-types-{{fuel.listId}}" autocomplete="off"
+							placeholder="{{localize 'FALLOUT.VEHICLE.fuel.choose'}}">
+					</label>
+					<datalist id="fuel-types-{{fuel.listId}}">
+						{{#each fuel.types}}
+							<option value="{{localize this}}"></option>
 						{{/each}}
+					</datalist>
+				</div>
+			{{else}}
+				<div class="condition-meters text-center">
+					<i class="fa-solid fa-gas-pump" aria-hidden="true"></i>
+					<select name="system.fuel" data-dtype="Number" aria-label="{{localize 'FALLOUT.VEHICLE.fuel.label'}}">
+						{{selectOptions FALLOUT.FUEL_BY_NUMBER selected=system.fuel localize=true}}
 					</select>
-				{{/select}}
-			</div>
+				</div>
+			{{/if}}
 		</li>
 
 	</ol>

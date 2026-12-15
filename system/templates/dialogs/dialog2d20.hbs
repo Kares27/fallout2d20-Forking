@@ -1,5 +1,22 @@
 <div class="fallout-dialog">
-	<div class="flexrow">
+	{{#if recovery}}
+		<p>{{localize "FALLOUT.Combat.StopHint"}}</p>
+		<div class="flexrow">
+			<select name="recoveryAttribute" aria-label="{{localize 'FALLOUT.TEMPLATES.Attribute'}}">
+				<option value="">{{localize "FALLOUT.TEMPLATES.Attribute"}}</option>
+				{{#each recovery.attributes}}
+					<option value="{{@index}}">{{name}} ({{value}})</option>
+				{{/each}}
+			</select>
+			<select name="recoverySkill" aria-label="{{localize 'TYPES.Item.skill'}}">
+				<option value="">{{localize "TYPES.Item.skill"}}</option>
+				{{#each recovery.skills}}
+					<option value="{{@index}}">{{name}} ({{value}})</option>
+				{{/each}}
+			</select>
+		</div>
+	{{/if}}
+	<div class="flexrow skill-test-fields">
 		<div class="resource flexrow flex-group-left">
 			<p class="title-label">
 				{{localize "FALLOUT.TEMPLATES.Attribute"}}
@@ -46,6 +63,11 @@
 				value="{{complication}}"
 			>
 		</div>
+		<label class="resource flexrow flex-group-left difficulty" title="{{localize 'FALLOUT.Combat.Difficulty'}}">
+			<span class="title-label">Diff.</span>
+			<input name="difficulty" type="number" min="0" step="1" value="{{difficulty}}"
+				aria-label="{{localize 'FALLOUT.Combat.Difficulty'}}" {{#if fixedDifficulty}}readonly{{/if}}>
+		</label>
 	</div>
 
 	<ul class="flexrow">

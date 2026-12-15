@@ -20,7 +20,16 @@
 						&nbsp;
 						<h4>{{effect.name}}</h4>
 					</div>
-					<div class="effect-source">{{effect.sourceName}}</div>
+					{{#ifCond effect.flags.fallout.onTurnEnd.id '==' 'persistent'}}
+						{{#if effect.active}}
+							<a class="effect-control effect-source" data-action="stop-persistent"
+								title="{{localize 'FALLOUT.Combat.StopHint'}}">
+								<i class="fa-solid fa-dice-d20"></i> {{localize "FALLOUT.Combat.Stop"}}
+							</a>
+						{{/if}}
+					{{else}}
+						<div class="effect-source">{{effect.sourceName}}</div>
+					{{/ifCond}}
 					<div class="effect-duration">{{effect.duration.label}}</div>
 					<div class="item-controls effect-controls flexrow">
 						<a class="effect-control" data-action="toggle" title="{{localize 'FALLOUT.EffectToggle'}}">

@@ -2,6 +2,7 @@ import {
 	onManageActiveEffect,
 	prepareActiveEffectCategories,
 } from "../effects.mjs";
+import { changeFrameHeat, equippedFrameHeat } from "../system/FrameHeat.mjs";
 
 /**
  * Extend the basic ActorSheet with some very simple modifications
@@ -66,6 +67,7 @@ export default class FalloutBaseActorSheet
 			editable: this.isEditable,
 			effects: prepareActiveEffectCategories(this.actor.allApplicableEffects()),
 			FALLOUT: CONFIG.FALLOUT,
+			heatedFrames: actorData.items.map(equippedFrameHeat).filter(Boolean),
 			hasCategory: ["creature", "npc"].includes(this.actor.type),
 			isPlayerCharacter: ["character", "robot"].includes(this.actor.type),
 			isCharacter: this.actor.type === "character",
@@ -208,6 +210,20 @@ export default class FalloutBaseActorSheet
 	/* -------------------------------------------- */
 
 	/** @override */
+	async _onChangeInput(event) {
+		const input = event.currentTarget;
+		if (!input.matches(".frame-heat-current")) {
+			return super._onChangeInput(event);
+		}
+		if (this.isEditable) {
+			const frame = this.actor.items.get(input.closest("[data-frame-id]").dataset.frameId);
+			const value = await changeFrameHeat(frame, {current: input.valueAsNumber});
+			if (value !== undefined) {
+				input.value = value;
+			}
+		}
+	}
+
 	activateListeners(html) {
 		super.activateListeners(html);
 
@@ -231,6 +247,12 @@ export default class FalloutBaseActorSheet
 		if (!this.isEditable) {
 			return;
 		}
+
+		html.find("[data-heat-delta]").click(async event => {
+			const button = event.currentTarget;
+			const frame = this.actor.items.get(button.closest("[data-frame-id]").dataset.frameId);
+			await changeFrameHeat(frame, {delta: Number(button.dataset.heatDelta)});
+		});
 
 		// * SKILLS LISTENERS [clic, right-click, value change, tag ]
 		// Click Skill Item

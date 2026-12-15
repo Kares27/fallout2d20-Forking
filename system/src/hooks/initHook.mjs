@@ -11,6 +11,7 @@ import { DieFalloutLocation } from "../roller/DieFalloutLocation.mjs";
 import { FalloutHooks } from "../system/FalloutHooks.mjs";
 import { FalloutModuleArt } from "../utils/FalloutModuleArt.mjs";
 import { Roller2D20 } from "../roller/Roller2D20.mjs";
+import { registerGridMovement } from "../system/GridGameplay.mjs";
 import APTrackerV2 from "../apps/APTrackerV2.mjs";
 import FalloutChat from "../system/FalloutChat.mjs";
 import FalloutCompendiums from "../documents/FalloutCompendiums.mjs";
@@ -61,6 +62,7 @@ export async function initHook() {
 	};
 
 	registerSettings();
+	registerGridMovement();
 
 	const useVariableInitiative = game.settings.get(SYSTEM_ID, "useVariableInitiative");
 	CONFIG.Combat.initiative = {

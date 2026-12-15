@@ -33,4 +33,13 @@
 			</div>
 		{{/each}}
 	</div>
+	{{#if system.damage.damageEffect.persistent.value}}
+		<label class="flexrow">
+			<span>{{localize "FALLOUT.Combat.PersistentType"}}</span>
+			<select name="flags.fallout.persistentType">
+				<option value="">{{localize "FALLOUT.Combat.SameType"}}</option>
+				{{selectOptions FALLOUT.DAMAGE_TYPES selected=flags.fallout.persistentType}}
+			</select>
+		</label>
+	{{/if}}
 </div>

@@ -2,6 +2,23 @@
 @use '../utils/colors' as *;
 @use '../utils/mixins' as *;
 
+.fallout.ap-tracker .ap-resource.gm,
+.fallout-chat-message .fallout-ap button[data-pool="gmAP"] {
+	@include element-color($c-action-points-gm, 2);
+}
+
+.fallout.ap-tracker .ap-resource.party,
+.fallout-chat-message .fallout-ap button[data-pool="partyAP"] {
+	@include element-color($c-action-points-party, 3);
+}
+
+.fallout.ap-tracker .ap-resource h4,
+.fallout-chat-message .fallout-ap button {
+	color: bisque;
+	font-size: 14px;
+	font-family: $font-primary;
+}
+
 .fallout.ap-tracker {
 	display: flex;
 	margin-bottom: 16px;
@@ -15,7 +32,6 @@
 		background-repeat: no-repeat;
 
 		&.gm {
-			@include element-color($c-action-points-gm, 2);
 			margin-left: 0px;
 		}
 
@@ -24,7 +40,6 @@
 		}
 
 		&.party {
-			@include element-color($c-action-points-party, 3);
 			margin-right: 0px;
 		}
 
@@ -40,10 +55,6 @@
 
 		h4 {
 			margin: 0 0 2px 0;
-			color: bisque;
-			font-size: 14px;
-			font-family: $font-primary;
-
 		}
 
 		input[type="number"] {

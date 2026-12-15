@@ -1,6 +1,10 @@
 <div class="fallout-chat-message" data-item-id="{{item._id}}">
 	<div class="content">
 		<h2>{{rollname}}</h2>
+		<div class="fallout-test-result {{#if passed}}passed{{else}}failed{{/if}}">
+			<span>Difficulty: {{difficulty}}</span>
+			<strong>{{#if passed}}{{localize "FALLOUT.AP.Passed"}}{{else}}{{localize "FALLOUT.AP.Failed"}}{{/if}}</strong>
+		</div>
 		<p class="success-plaq">
 			{{localize "FALLOUT.TEMPLATES.Successes"}}:
 			{{successes}}
@@ -65,15 +69,40 @@
 	</div>
 		{{/if}}
 
-		{{#if (ne hitLocation null)}}
+		{{#if locationText}}
 			<div class="hit-location-label">
-				<strong>
-					{{localize "FALLOUT.TEMPLATES.HitLocationLabel"}} ({{hitLocationResult}}):
-				</strong>
-				{{fromConfig "BODY_LOCATION_LABELS" hitLocation}}
+				<strong>{{localize "FALLOUT.TEMPLATES.HitLocationLabel"}}</strong> {{locationText}}
 			</div>
 		{{/if}}
 
-		<button class="reroll-button">{{localize "FALLOUT.TEMPLATES.Re_roll"}}</button>
+		{{#if recovery}}
+			<strong>{{#if stopped}}{{localize "FALLOUT.Combat.Stopped"}}{{else}}{{localize "FALLOUT.Combat.Continues"}}{{/if}}</strong>
+		{{/if}}
+		{{#if surplus}}
+			<div class="fallout-ap" hidden>
+				<button type="button" data-pool="partyAP">Party {{surplus}} AP</button>
+				<button type="button" data-pool="gmAP">Overseer {{surplus}} AP</button>
+			</div>
+		{{/if}}
+		{{#unless stopped}}
+			<div class="fallout-actions">
+				<button type="button" class="reroll-button">
+					<i class="fa-solid fa-rotate-right"></i> {{localize "FALLOUT.TEMPLATES.Re_roll"}}
+				</button>
+				{{#if attack.hit}}
+					<button type="button" class="fallout-roll-damage" hidden>
+						<i class="fa-solid fa-dice"></i> {{localize "FALLOUT.Combat.Roll"}}
+					</button>
+				{{/if}}
+			</div>
+		{{/unless}}
+		{{#if attack.targets.length}}
+			<div class="fallout-targets">
+				{{#each attack.targets}}
+					<span class="fallout-target {{#if hit}}hit{{else}}miss{{/if}}" data-target-uuid="{{uuid}}"
+						title="{{#if hit}}{{localize 'FALLOUT.Combat.Hit'}}{{else}}{{localize 'FALLOUT.Combat.Miss'}}{{/if}}">{{name}}</span>
+				{{/each}}
+			</div>
+		{{/if}}
 	</div>
 </div>

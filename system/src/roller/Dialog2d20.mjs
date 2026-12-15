@@ -1,3 +1,5 @@
+import { adjustAttack, prepareAttack } from "../system/CombatDamage.mjs";
+
 export class Dialog2d20 extends Dialog {
 
 	constructor(
@@ -40,6 +42,17 @@ export class Dialog2d20 extends Dialog {
 			this.markDiceNumber(html, this.diceNum);
 		});
 		this.data.buttons.roll.callback=this.rollButton.bind(this);
+		if (this.recovery) {
+			html.on("change", '[name="recoveryAttribute"]', e => {
+				const stat = this.recovery.attributes[e.target.value];
+				html.find('[name="attribute"]').val(stat?.value ?? 0);
+			});
+			html.on("change", '[name="recoverySkill"]', e => {
+				const skill = this.recovery.skills[e.target.value];
+				html.find('[name="skill"]').val(skill?.value ?? 0);
+				html.find('[name="tag"]').prop("checked", !!skill?.tag);
+			});
+		}
 	}
 
 	async rollButton() {
@@ -47,11 +60,27 @@ export class Dialog2d20 extends Dialog {
 		let skill = this.element.find('[name="skill"]').val();
 		let complication = this.element.find('[name="complication"]').val();
 		let isTag = this.element.find('[name="tag"]').is(":checked");
+		const field = this.element.find('[name="difficulty"]')[0];
+		const value = this.fixedDifficulty ?? field?.valueAsNumber;
+		const difficulty = Number.isFinite(value)
+			? Math.max(0, Math.trunc(value)) : this.defaultDifficulty;
 
 		this.rolling = true;
+		let rollname = this.rollName;
+		let recovery = null;
+		if (this.recovery) {
+			const {attributes, skills, uuid, difficulty} = this.recovery;
+			const stat = attributes[this.element.find('[name="recoveryAttribute"]').val()];
+			const ability = skills[this.element.find('[name="recoverySkill"]').val()];
+			recovery = {uuid, difficulty};
+			rollname += ` · ${stat?.name ?? attr} + ${ability?.name ?? skill}`;
+		}
 		fallout.Roller2D20.rollD20({
-			rollname: this.rollName,
+			rollname,
+			recovery,
 			dicenum: this.diceNum,
+			difficulty,
+			attack: adjustAttack(this.attack, difficulty),
 			attribute: attr,
 			skill: skill,
 			tag: isTag,
@@ -101,7 +130,11 @@ export class Dialog2d20 extends Dialog {
 		$(html).find(`[data-index="${this.diceNum}"]`).addClass("marked");
 	}
 
-	static async createDialog({ rollName = "Roll D20", diceNum = 2, attribute = 0, skill = 0, tag = false, complication = 20, rollLocation=false, actor=null, item=null } = {}) {
+	static async createDialog({
+		rollName = "Roll D20", diceNum = 2, attribute = 0, skill = 0, tag = false,
+		complication = 20, rollLocation = false, actor = null, item = null, recovery = null,
+		difficulty = 1, fixedDifficulty = null,
+	} = {}) {
 		let dialogData = {};
 
 		dialogData.rollName = rollName;
@@ -113,6 +146,11 @@ export class Dialog2d20 extends Dialog {
 		dialogData.rollLocation = rollLocation;
 		dialogData.actor = actor;
 		dialogData.item = item;
+		dialogData.recovery = recovery;
+		const attack = prepareAttack(actor, item);
+		const locked = recovery?.difficulty ?? fixedDifficulty;
+		dialogData.difficulty = locked ?? attack?.targets[0]?.difficulty ?? difficulty;
+		dialogData.fixedDifficulty = locked != null;
 
 		const html = await foundry.applications.handlebars.renderTemplate("systems/fallout/templates/dialogs/dialog2d20.hbs", dialogData);
 
@@ -135,8 +173,13 @@ export class Dialog2d20 extends Dialog {
 						label: "ROLL",
 					},
 				},
-			}
+			},
+			{width: 540}
 		);
+		d.attack = attack;
+		d.defaultDifficulty = dialogData.difficulty;
+		d.fixedDifficulty = locked;
+		d.recovery = recovery;
 		d.options.classes.push("themed", "themed-light");
 
 		d.render(true);

@@ -1,3 +1,5 @@
+import { captureImpact } from "../system/CombatDamage.mjs";
+
 export class DialogD6 extends Dialog {
 
 	constructor(rollName, diceNum, actor, weapon, falloutRoll, dialogData = {}, options = {}) {
@@ -16,13 +18,14 @@ export class DialogD6 extends Dialog {
 		super.activateListeners(html);
 
 		html.on("click", ".roll", async event => {
+			const impact = me.impact ?? (me.weapon && !me.falloutRoll ? captureImpact() : null);
 			let extraDiceNum = parseInt(html.find(".extra-dice")[0]?.value ?? 0);
 			let fireRate = parseInt(html.find(".fire-rate")[0]?.value ?? 0);
 			let diceNum = parseInt(html.find(".damage-dice")[0]?.value ?? 1);
 
-			me.weapon = me.weapon?.constructor.name === "Object"
-				? await fromUuid(me.weapon.uuid)
-				: me.weapon;
+			if (me.weapon?.constructor.name === "Object") {
+				me.weapon = me.weapon.uuid ? await fromUuid(me.weapon.uuid) : null;
+			}
 
 			const gatlingWeapon = me.weapon?.hasWeaponQuality("gatling") ?? false;
 			let multiplier = gatlingWeapon ? 2 : 1;
@@ -53,6 +56,7 @@ export class DialogD6 extends Dialog {
 
 			if (!me.falloutRoll) {
 				fallout.Roller2D20.rollD6({
+					impact,
 					rollname: me.rollName,
 					dicenum: diceNum + extraDiceNum,
 					weapon: me.weapon,
@@ -83,7 +87,7 @@ export class DialogD6 extends Dialog {
 					_actor = fromUuidSync(me.actor).actor;
 				}
 
-				if (["character", "robot", "vehicle"].includes(_actor.type)) {
+				if (["character", "robot", "vehicle"].includes(_actor?.type)) {
 					if (additionalAmmo > 0) {
 						await _actor.reduceAmmo(me.weapon.system.ammo, additionalAmmo);
 					}
@@ -104,6 +108,7 @@ export class DialogD6 extends Dialog {
 		rollName = "DC Roll",
 		diceNum = 2,
 		falloutRoll = null,
+		impact = null,
 		actor = null,
 		weapon = null,
 	} = {}) {
@@ -136,6 +141,7 @@ export class DialogD6 extends Dialog {
 			},
 			close: () => { },
 		}, {width: dialogWidth});
+		d.impact = impact;
 		d.render(true);
 	}
 

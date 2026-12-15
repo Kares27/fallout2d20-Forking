@@ -1,3 +1,27 @@
 <div class="tab frame" data-group="primary" data-tab="frame">
+	{{#if frameHeat}}
+		<div class="frame-heat-config">
+			<label>
+				<input type="checkbox" name="flags.fallout.frameHeat.enabled" data-dtype="Boolean"
+					{{checked frameHeat.enabled}}>
+				{{localize "FALLOUT.FrameHeat.Enable"}}
+			</label>
+			{{#if frameHeat.enabled}}
+				<label>
+					{{localize "FALLOUT.FrameHeat.Current"}}
+					<input type="number" name="flags.fallout.frameHeat.current" data-dtype="Number"
+						value="{{frameHeat.current}}" min="0" max="{{frameHeat.max}}" step="1">
+				</label>
+				<label>
+					{{localize "FALLOUT.FrameHeat.Max"}}
+					<input type="number" name="flags.fallout.frameHeat.max" data-dtype="Number"
+						value="{{frameHeat.max}}" min="1" step="1">
+				</label>
+				{{#if frameHeat.overheated}}
+					<strong class="heat-warning">{{localize "FALLOUT.FrameHeat.Overheated"}}</strong>
+				{{/if}}
+			{{/if}}
+		</div>
+	{{/if}}
 	{{> item/apparel/_partials/power-armor-pieces}}
 </div>

@@ -1,7 +1,4 @@
-<div
-	class="box"
-	style="width: 139px; margin-left: 19px;"
->
+<div class="box power-armor-panel{{#if heatedFrames}} with-heat{{/if}}">
 	<div class="box-header">
 		<h4
 			class="tab-switch upperC"
@@ -10,13 +7,20 @@
 			{{localize "FALLOUT.TEMPLATES.POWER_ARMOR_HEALTH"}}
 		</h4>
 	</div>
-	<div class="power-armor-status">
-		{{#each system.outfittedLocations as |location key|}}
-			{{> powerArmorHealth
-				location=(lookup ../system.outfittedLocations key)
-				key=key
-			}}
-		{{/each}}
+	<div class="power-armor-body">
+		<div class="power-armor-status">
+			{{#each system.outfittedLocations as |location key|}}
+				{{> powerArmorHealth
+					location=(lookup ../system.outfittedLocations key)
+					key=key
+				}}
+			{{/each}}
+		</div>
+		{{#if heatedFrames}}
+			<div class="power-armor-heat">
+				{{> actor/_shared-partials/frame-heat }}
+			</div>
+		{{/if}}
 	</div>
 </div>
 

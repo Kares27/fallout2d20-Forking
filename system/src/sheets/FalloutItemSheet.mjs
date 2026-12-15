@@ -2,6 +2,7 @@ import {
 	onManageActiveEffect,
 	prepareActiveEffectCategories,
 } from "../effects.mjs";
+import { frameHeat, heatState, warnIfOverheated } from "../system/FrameHeat.mjs";
 
 
 /**
@@ -156,6 +157,7 @@ export default class FalloutItemSheet
 		// Gather any additional data required for specific item types
 		switch (item.type) {
 			case "apparel":
+				context.frameHeat = frameHeat(this.item);
 				await this.getPowerArmorPieceData(context);
 				await this.getApparelData(context, item);
 				break;
@@ -1323,6 +1325,23 @@ export default class FalloutItemSheet
 			: choiceItems;
 
 		return this.item.update({ [event.target.name]: sortedChoiceUuids });
+	}
+
+	async _updateObject(event, formData) {
+		const previous = frameHeat(this.item);
+		const current = "flags.fallout.frameHeat.current";
+		const max = "flags.fallout.frameHeat.max";
+		if (previous && current in formData && max in formData) {
+			const heat = heatState({
+				current: formData[current] ?? previous.current,
+				max: formData[max] ?? previous.max,
+			});
+			formData[current] = heat.current;
+			formData[max] = heat.max;
+		}
+		const result = await super._updateObject(event, formData);
+		warnIfOverheated(this.item, previous);
+		return result;
 	}
 
 	async _onChangeInput(event) {

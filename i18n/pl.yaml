@@ -222,6 +222,88 @@ FALLOUT.EffectPassive: Efekty pasywne
 FALLOUT.EffectInactive: Efekty nieaktywne
 FALLOUT.EffectTargetHint: Włącz przenoszenie w edytorze efektu, aby działał na aktora. Wyłącz je, aby efekt działał tylko na ten przedmiot.
 FALLOUT.Homebrew.Title: Homebrew Managment
+FALLOUT.FrameHeat.Title: "Przegrzewanie pancerza wspomaganego"
+FALLOUT.FrameHeat.Hint: "Włącz licznik w zakładce Rama wybranego przedmiotu. Po założeniu ramy możesz ręcznie zmieniać nagrzanie na karcie aktora. Przy osiągnięciu limitu pojawi się ostrzeżenie."
+FALLOUT.FrameHeat.Enable: "Włącz przegrzewanie"
+FALLOUT.FrameHeat.Current: "Nagrzanie"
+FALLOUT.FrameHeat.Max: "Limit"
+FALLOUT.FrameHeat.Overheated: "Przegrzanie"
+FALLOUT.FrameHeat.Warning: "Przegrzanie ramy „{name}”!"
+FALLOUT.FrameHeat.Increase: "Zwiększ nagrzanie"
+FALLOUT.FrameHeat.Decrease: "Zmniejsz nagrzanie"
+FALLOUT.Grid.Title: "Grid Based Gameplay"
+FALLOUT.Grid.Hint: "W walce limit ruchu na turę wynosi END pól, a po wybraniu Sprintu w menu ruchu tokenu 2 × END. Trudność ataku dystansowego to Obrona plus modyfikator zasięgu."
+FALLOUT.Grid.Ranges: "Zasięgi i modyfikatory trudności"
+FALLOUT.Grid.TableHint: "Granice sąsiednich przedziałów zmieniają się razem. Wiersz oznacza zasięg broni, kolumna odległość do celu. Poniżej początku Close nie ma modyfikatora."
+FALLOUT.Grid.Band: "Zasięg"
+FALLOUT.Grid.From: "Od"
+FALLOUT.Grid.To: "Do"
+FALLOUT.Grid.Sprint: "Sprint (2 × END)"
+FALLOUT.Grid.Limit: "Wykorzystany ruch: {used}/{limit} pól. Pozostało {remaining}. Limit sprintu: {sprint}."
+FALLOUT.Grid.NoOrigin: "Nie można zmierzyć zasięgu. Zaznacz jeden atakujący token na scenie z siatką. Diff. uwzględnia tylko Obronę."
+FALLOUT.AP.Passed: "Test zdany"
+FALLOUT.AP.Failed: "Test niezdany"
+FALLOUT.AP.Denied: "Nie możesz odebrać AP z tego rzutu."
+FALLOUT.AP.Claimed: "AP zostały już odebrane lub wynik został przerzucony."
+FALLOUT.AP.NoGM: "Do odebrania AP potrzebny jest zalogowany MG."
+FALLOUT.AP.Full: "Pula drużyny jest pełna."
+FALLOUT.AP.Failure: "Nie udało się potwierdzić odbioru AP. Sprawdź pulę."
+FALLOUT.Combat.Automation: "Automatyzacja ataków i obrażeń"
+FALLOUT.Combat.Hint: "Porównuj sukcesy z Obroną celów i rozliczaj obrażenia na czacie. Wyłączenie wstrzymuje też efekty na koniec tury."
+FALLOUT.Combat.Role: "Zadaj obrażenia – minimalna rola"
+FALLOUT.Combat.RoleHint: "Wybrana rola i wyższe mogą zadawać obrażenia jednym kliknięciem. Potrzebny jest aktywny MG. Autor ataku nadal może rzucać na obrażenia."
+FALLOUT.Combat.Denied: "Brak uprawnień do zadania obrażeń temu celowi."
+FALLOUT.Combat.Busy: "Obrażenia z tej karty są już rozliczane."
+FALLOUT.Combat.NoGM: "Do zadania obrażeń potrzebny jest zalogowany MG."
+FALLOUT.Combat.Stop: "Przerwij efekt"
+FALLOUT.Combat.StopHint: "Wydaj akcję główną. Wybierz atrybut i umiejętność wskazane przez MG. Trudność odpowiada pierwotnej liczbie efektów."
+FALLOUT.Combat.Difficulty: "Trudność"
+FALLOUT.Combat.Stopped: "Przerwano obrażenia uporczywe."
+FALLOUT.Combat.Continues: "Obrażenia uporczywe nadal działają."
+FALLOUT.Combat.PersistentType: "Rodzaj obrażeń uporczywych"
+FALLOUT.Combat.SameType: "Jak w ataku"
+FALLOUT.Combat.Defense: "Obrona"
+FALLOUT.Combat.Hit: "Trafienie"
+FALLOUT.Combat.Miss: "Pudło"
+FALLOUT.Combat.FocusTarget: "Wyśrodkuj kamerę i pokaż ping tylko u siebie"
+FALLOUT.Combat.TargetUnavailable: "Tego tokenu nie ma na aktualnie oglądanej scenie."
+FALLOUT.Combat.Roll: "Rzuć na obrażenia"
+FALLOUT.Combat.Apply: "Zadaj obrażenia"
+FALLOUT.Combat.Already: "Obrażenia z tej karty już rozliczono dla tego celu."
+FALLOUT.Combat.NoTargets: "Wskaż cel lub zaznacz tokeny do rozliczenia obrażeń."
+FALLOUT.Combat.Missing: "Nie można użyć tej broni. Sprawdź przedmiot i uprawnienia."
+FALLOUT.Combat.Failure: "Nie udało się dokończyć rozliczenia. Sprawdź HP i efekty przed ponowną próbą."
+FALLOUT.Combat.Test: "Test odporności na uśpienie · trudność"
+FALLOUT.Combat.ManualTest: "Test anulowany. Rozlicz uśpienie ręcznie."
+FALLOUT.Homebrew.VehicleFuelGauge: Wskaźnik paliwa w pojazdach
+FALLOUT.Homebrew.VehicleFuelUnit: Odczyt wskaźnika paliwa
+FALLOUT.Homebrew.FuelPercent: Procenty (%)
+FALLOUT.Homebrew.FuelMiles: Mile (mi)
+FALLOUT.Homebrew.VehicleFuelUnitHint: "W milach lub kilometrach wpisz pozostały i pełny zasięg pojazdu. Zmiana jednostki zachowuje wpisane liczby."
+FALLOUT.Homebrew.VehicleFuelStyle: Wygląd wskaźnika paliwa
+FALLOUT.Homebrew.FuelBar: Pasek segmentowy
+FALLOUT.Homebrew.FuelDial: Round Dial (Fallout)
+FALLOUT.Homebrew.FuelDialClassic: Round Dial (Classic)
+FALLOUT.Homebrew.FuelKilometers: Kilometry (km)
+FALLOUT.VEHICLE.fuel.range: Zasięg (mi)
+FALLOUT.VEHICLE.fuel.rangeKm: Zasięg (km)
+FALLOUT.VEHICLE.fuel.dialEmpty: Pusto
+FALLOUT.VEHICLE.fuel.dialFull: Pełny
+FALLOUT.VEHICLE.fuel.type: Rodzaj paliwa
+FALLOUT.VEHICLE.fuel.choose: Wybierz lub wpisz
+FALLOUT.VEHICLE.fuel.gasoline: Benzyna
+FALLOUT.VEHICLE.fuel.diesel: Olej napędowy
+FALLOUT.VEHICLE.fuel.ethanol: Etanol
+FALLOUT.VEHICLE.fuel.fusionCell: Ogniwo fuzyjne
+FALLOUT.VEHICLE.fuel.fusionCore: Rdzeń fuzyjny
+FALLOUT.Homebrew.VehicleFuelGaugeHint: "Pokaż wskaźnik z aktualną i maksymalną wartością paliwa dla każdego pojazdu."
+FALLOUT.VEHICLE.fuel.label: Paliwo
+FALLOUT.VEHICLE.fuel.current: Stan
+FALLOUT.VEHICLE.fuel.max: Maks.
+FALLOUT.VEHICLE.fuel.full: Pełny zbiornik
+FALLOUT.VEHICLE.fuel.partial: Częściowo pełny
+FALLOUT.VEHICLE.fuel.reserve: Rezerwa
+FALLOUT.VEHICLE.fuel.empty: Pusty zbiornik
 FALLOUT.Homebrew.Hint: Skonfiguruj dodatkowe zasady dla tego świata.
 FALLOUT.Homebrew.RecoverAmmo: Zachowuj łuski i rozładowaną amunicję
 FALLOUT.Homebrew.RecoverAmmoHint: Przy automatycznym odliczaniu amunicji każdy zużyty nabój pozostawia łuskę. Rdzenie fuzyjne i pozostałe przedmioty wielostrzałowe trafiają na osobny stos po całkowitym rozładowaniu.

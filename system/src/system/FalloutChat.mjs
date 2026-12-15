@@ -1,3 +1,6 @@
+import { bindDamageButtons } from "./CombatChat.mjs";
+import { bindAPButtons } from "./ActionPoints.mjs";
+
 export default class FalloutChat {
 
 	static async _renderChatMessage(
@@ -69,6 +72,8 @@ export default class FalloutChat {
 
 	static async onRenderChatMessageHTML(message, html, context) {
 		fallout.debug("Running renderChatMessage hook");
+		bindDamageButtons(message, html);
+		bindAPButtons(message, html);
 
 		html.querySelectorAll(".reroll-button").forEach(element => {
 			element.addEventListener("click", async event => {
@@ -88,24 +93,32 @@ export default class FalloutChat {
 				let falloutRoll = message.flags.falloutroll;
 
 				if (falloutRoll.diceFace === "d20") {
+					if (!message.isAuthor && !game.user.isGM) {
+						return;
+					}
 					fallout.Roller2D20.rerollD20({
+						difficulty: falloutRoll.difficulty,
+						apRoot: falloutRoll.apRoot ?? message.id,
+						recovery: falloutRoll.recovery,
+						attack: falloutRoll.attack,
+						hitLocation: falloutRoll.hitLocation,
+						hitLocationResult: falloutRoll.hitLocationResult,
 						complicationTreshold: falloutRoll.complicationTreshold,
 						critTreshold: falloutRoll.critTreshold,
-						dicesRolled: falloutRoll.dicesRolled,
+						dicesRolled: foundry.utils.deepClone(falloutRoll.dicesRolled),
 						rerollIndexes: rerollIndex,
 						rollname: falloutRoll.rollname,
 						successTreshold: falloutRoll.successTreshold,
 					});
 				}
 				else if (falloutRoll.diceFace === "d6") {
-					let weapon = message.flags.weapon;
-					if (message.flags.weapon) {
-						weapon = await fromUuid(message.flags.weapon.uuid);
-					}
+					const uuid = message.flags.weapon?.uuid;
+					const weapon = uuid ? await fromUuid(uuid) : null;
 
 					fallout.Roller2D20.rerollD6({
-						actor: message.flags.actor,
-						dicesRolled: falloutRoll.dicesRolled,
+						impact: falloutRoll.impact,
+						actor: message.flags.actor?.actor,
+						dicesRolled: foundry.utils.deepClone(falloutRoll.dicesRolled),
 						rerollIndexes: rerollIndex,
 						rollname: falloutRoll.rollname,
 						weapon,
@@ -139,7 +152,7 @@ export default class FalloutChat {
 				const weapon = message.flags.weapon;
 
 				fallout.DialogD6.createDialog({
-					rollname: falloutRoll.rollname,
+					rollName: falloutRoll.rollname,
 					diceNum: 1,
 					falloutRoll: falloutRoll,
 					weapon: weapon,

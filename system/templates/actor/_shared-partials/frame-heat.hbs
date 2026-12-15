@@ -1,0 +1,29 @@
+{{#each heatedFrames}}
+	<div class="frame-heat{{#if overheated}} overheated{{/if}}" data-frame-id="{{id}}" title="{{name}}">
+		<div class="heat-caption">
+			<span title="{{name}}"><i class="fa-solid fa-temperature-high" aria-hidden="true"></i> {{name}}</span>
+			{{#if overheated}}
+				<strong class="heat-warning">{{localize "FALLOUT.FrameHeat.Overheated"}}</strong>
+			{{else}}
+				<strong>{{localize "FALLOUT.FrameHeat.Current"}}</strong>
+			{{/if}}
+		</div>
+		<div class="heat-track" role="meter" aria-label="{{localize 'FALLOUT.FrameHeat.Current'}}"
+			aria-valuemin="0" aria-valuenow="{{current}}" aria-valuemax="{{max}}" style="--heat: {{percent}}%"></div>
+		<div class="heat-controls">
+			{{#if ../editable}}
+				<button type="button" data-heat-delta="-1" aria-label="{{localize 'FALLOUT.FrameHeat.Decrease'}}"
+					{{#unless current}}disabled{{/unless}}>−</button>
+				<input type="number" class="frame-heat-current" value="{{current}}" min="0" max="{{max}}"
+					step="1" aria-label="{{localize 'FALLOUT.FrameHeat.Current'}}">
+			{{else}}
+				<span>{{current}}</span>
+			{{/if}}
+			<span>/ {{max}}</span>
+			{{#if ../editable}}
+				<button type="button" data-heat-delta="1" aria-label="{{localize 'FALLOUT.FrameHeat.Increase'}}"
+					{{#if overheated}}disabled{{/if}}>+</button>
+			{{/if}}
+		</div>
+	</div>
+{{/each}}
