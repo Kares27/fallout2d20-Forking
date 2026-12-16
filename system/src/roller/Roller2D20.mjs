@@ -36,15 +36,14 @@ export class Roller2D20 {
 
 		await roll.evaluate();
 
-		this.showDiceSoNice(roll);
+		const animations = [this.showDiceSoNice(roll)];
 
 		let hitLocation = undefined;
 		let hitLocationResult = undefined;
 
 		if (rollLocation) {
 			let hitLocationRoll = await new Roll("1dh").evaluate();
-			// try initiating Dice So Nice Roll
-			this.showDiceSoNice(hitLocationRoll);
+			animations.push(this.showDiceSoNice(hitLocationRoll));
 
 			hitLocation = hitLocationRoll.terms[0].getResultLabel(
 				hitLocationRoll.terms[0].results[0]
@@ -53,6 +52,7 @@ export class Roller2D20 {
 			hitLocationResult = hitLocationRoll.total;
 		}
 
+		await Promise.all(animations);
 		const dicesRolled = await Roller2D20.parseD20Roll({
 			difficulty,
 			recovery,
@@ -181,7 +181,7 @@ export class Roller2D20 {
 
 		await _roll.evaluate();
 
-		this.showDiceSoNice(_roll);
+		await this.showDiceSoNice(_roll);
 
 		const weapon = attack ? fromUuidSync(attack.weapon) : null;
 		await Roller2D20.parseD20Roll({
@@ -328,8 +328,6 @@ export class Roller2D20 {
 
 		await roll.evaluate();
 
-		this.showDiceSoNice(roll);
-
 		return Roller2D20.parseD6Roll({
 			impact,
 			rollname: rollname,
@@ -412,8 +410,6 @@ export class Roller2D20 {
 
 		await _roll.evaluate();
 
-		this.showDiceSoNice(_roll);
-
 		return Roller2D20.parseD6Roll({
 			impact,
 			actor: actor,
@@ -430,8 +426,6 @@ export class Roller2D20 {
 		let _roll = new Roll(formula);
 
 		await _roll.evaluate();
-
-		this.showDiceSoNice(_roll);
 
 		let newRollName = `${falloutRoll.rollname} [+ ${dicenum} DC]`;
 		let oldDiceRolled = falloutRoll.dicesRolled;
@@ -472,9 +466,13 @@ export class Roller2D20 {
 		const damage = dicesRolled.reduce((sum, d) => sum + d.result, 0)
 			+ (traits.vicious ? effects : 0);
 
+		// Start both animations together and wait for the slower one before posting.
+		const spread = traits.spread ? effects : 0;
+		const [locations] = await Promise.all([
+			impact ? rollLocations(impact.locations, 1 + spread) : null,
+			this.showDiceSoNice(roll),
+		]);
 		if (impact) {
-			const spread = traits.spread ? effects : 0;
-			const locations = await rollLocations(impact.locations, 1 + spread);
 			impact = {
 				targets: impact.targets,
 				locations,
@@ -535,18 +533,17 @@ export class Roller2D20 {
 		await ChatMessage.create(chatData);
 	}
 
-	/**
-	 * Add support for the Dice So Nice module
-	 * @param {Object} roll
-	 * @param {String} rollMode
-	 */
 	static async showDiceSoNice(roll) {
-		if (game.modules.get("dice-so-nice")
-			&& game.modules.get("dice-so-nice").active
-		) {
+		if (!roll || !game.modules.get("dice-so-nice")?.active || !game.dice3d?.showForRoll) {
+			return;
+		}
+		try {
 			const { whisper, blind } = Roller2D20.getRollModeSettings();
-
 			await game.dice3d.showForRoll(roll, game.user, true, whisper, blind);
+		}
+		catch(error) {
+			// A failed animation must not discard an already evaluated roll.
+			console.warn("Fallout | Dice So Nice animation failed", error);
 		}
 	}
 

@@ -1363,7 +1363,7 @@ export default class FalloutActor extends Actor {
 
 					let alcoholicRoll = await roll.evaluate();
 
-					fallout.Roller2D20.showDiceSoNice(alcoholicRoll);
+					await fallout.Roller2D20.showDiceSoNice(alcoholicRoll);
 
 					if (parseInt(roll.result) >= 2) {
 						actorUpdateData["system.conditions.alcoholic"] = true;
@@ -1396,7 +1396,7 @@ export default class FalloutActor extends Actor {
 
 					let radiationDamageRoll = await roll.evaluate();
 
-					fallout.Roller2D20.showDiceSoNice(radiationDamageRoll);
+					await fallout.Roller2D20.showDiceSoNice(radiationDamageRoll);
 
 					const baseRadDamage = parseInt(roll.result);
 					if (baseRadDamage > 0) {
@@ -1469,7 +1469,7 @@ export default class FalloutActor extends Actor {
 
 					let addictedRoll = await roll.evaluate();
 
-					fallout.Roller2D20.showDiceSoNice(addictedRoll);
+					await fallout.Roller2D20.showDiceSoNice(addictedRoll);
 
 					if (parseInt(roll.result) >= item.system.addiction) {
 						newDosage = 1;
@@ -1617,7 +1617,7 @@ export default class FalloutActor extends Actor {
 
 		let radiationDamageRoll = await roll.evaluate();
 
-		fallout.Roller2D20.showDiceSoNice(radiationDamageRoll);
+		await fallout.Roller2D20.showDiceSoNice(radiationDamageRoll);
 
 		const baseRadDamage = parseInt(roll.result);
 		if (baseRadDamage > 0) {
@@ -1741,7 +1741,7 @@ export default class FalloutActor extends Actor {
 
 			let comprehensionRoll = await roll.evaluate();
 
-			fallout.Roller2D20.showDiceSoNice(comprehensionRoll);
+			await fallout.Roller2D20.showDiceSoNice(comprehensionRoll);
 
 			const result = parseInt(roll.result);
 			if (result > 0) {
@@ -1900,7 +1900,7 @@ export default class FalloutActor extends Actor {
 
 		let availabilityRoll = await roll.evaluate();
 
-		fallout.Roller2D20.showDiceSoNice(availabilityRoll);
+		await fallout.Roller2D20.showDiceSoNice(availabilityRoll);
 
 		const rarity = parseInt(roll.result);
 

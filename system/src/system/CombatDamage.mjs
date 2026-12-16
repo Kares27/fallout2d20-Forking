@@ -68,7 +68,7 @@ export async function rollLocations(previous, count) {
 	if (locations.length < count) {
 		const roll = await new Roll(`${count - locations.length}dh`).evaluate();
 		locations.push(...roll.dice[0].results.map(die => die.result));
-		fallout.Roller2D20.showDiceSoNice(roll);
+		await fallout.Roller2D20.showDiceSoNice(roll);
 	}
 	return locations;
 }
