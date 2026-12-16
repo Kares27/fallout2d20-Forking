@@ -3,6 +3,7 @@
 	"scripts": {
 		"build:watch": "gulp",
 		"build": "gulp build",
+		"package": "npm run docs && npm run build && node utils/package-release.mjs",
 		"clean": "gulp clean",
 		"createSymlinks": "./utils/create-symlinks.mjs",
 		"css": "gulp compileCss",

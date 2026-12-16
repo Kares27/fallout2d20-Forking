@@ -3,6 +3,9 @@ name: Create Release
 on:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -23,29 +26,15 @@ jobs:
     - name: Install Dependencies
       run: npm ci
 
-    - name: Build Generated Docs
-      run: npm run docs
-
-    - name: Build
+    - name: Build the Foundry package
       run: |
-        npm run build
-        cp --force LICENSE.txt system/.
-        cp --force README.md system/.
-        SYSTEM_VERSION=$(grep -oP '(?<="version": ")[^"]+' system/system.json | tr -d '\n')
-        perl -pi -E "s|latest/download/fallout\\.zip|download/release-$SYSTEM_VERSION/fallout.zip|" system/system.json
-        echo "systemVersion=$SYSTEM_VERSION" >> $GITHUB_ENV
+        npm run package
+        node --test tests/*.test.mjs
 
-    - run: cd system && zip -r ../fallout.zip ./*
-
-    - name: Create Version Release
-      id: create_version_release
-      uses: ncipollo/release-action@v1
-      with:
-        allowUpdates: false
-        artifacts: './system/system.json, ./fallout.zip'
-        draft: false
-        makeLatest: false
-        name: release-${{ env.systemVersion }}
-        prerelease: true
-        tag: release-${{ env.systemVersion }}
-        token: ${{ secrets.GITHUB_TOKEN }}
+    - name: Publish stable release
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        tag="release-$(node -p "require('./system/system.json').version")"
+        gh release create "$tag" "scratch/$tag/system.json" "scratch/$tag/fallout.zip" \
+          --target "$GITHUB_SHA" --title "$tag" --latest --generate-notes
