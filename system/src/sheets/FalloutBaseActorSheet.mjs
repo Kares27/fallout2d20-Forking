@@ -2,7 +2,7 @@ import {
 	onManageActiveEffect,
 	prepareActiveEffectCategories,
 } from "../effects.mjs";
-import { changeFrameHeat, equippedFrameHeat } from "../system/FrameHeat.mjs";
+import { changeFrameHeat, equippedFrameHeat } from "../system/FalloutConditionTracker.mjs";
 
 /**
  * Extend the basic ActorSheet with some very simple modifications

@@ -41,6 +41,7 @@ FALLOUT.APP.SalvageJunk.AdvanceGameTime: Advance Game Time
 FALLOUT.APP.SalvageJunk.error.noJunkToSalvage: You don't have any junk to salvage
 FALLOUT.APP.SalvageJunk.gameTimeAdvanced: Game time advanced by {time}
 FALLOUT.APP.SalvageJunk.Items: Items
+FALLOUT.APP.SalvageJunk.schedule: "Work {work} · Breaks {rest}"
 FALLOUT.APP.SalvageJunk.selectedAmount: Salvaging {amount} of {max} Junk
 FALLOUT.APP.SalvageJunk.start: Start Salvaging
 FALLOUT.APP.SalvageJunk.time: This will take {time}
@@ -307,6 +308,8 @@ FALLOUT.VEHICLE.fuel.partial: Partially full
 FALLOUT.VEHICLE.fuel.reserve: Reserve
 FALLOUT.VEHICLE.fuel.empty: Empty tank
 FALLOUT.Homebrew.Hint: Configure optional rules for this world.
+FALLOUT.Homebrew.LimitJunkSalvage: Limit junk salvage to 8 hours per day
+FALLOUT.Homebrew.LimitJunkSalvageHint: Each batch takes 10 minutes per unit, with a 16-hour break after every 48 units if more remain. Each batch is calculated separately.
 FALLOUT.Homebrew.RecoverAmmo: Keep casings and depleted ammunition
 FALLOUT.Homebrew.RecoverAmmoHint: Automatic ammunition tracking keeps one casing per round. Fusion cores and other multi-shot items move to a separate stack when fully depleted.
 FALLOUT.Homebrew.AutomaticAmmoOff: Enable Ammunition Calculation in the system settings for this rule to work.

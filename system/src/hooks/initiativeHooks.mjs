@@ -1,3 +1,5 @@
+import { gridEnabled } from "../config.mjs";
+
 export const initiativeHooks = {
 	attach: () => {
 		fallout.debug("Attaching createCombatant hook");
@@ -55,3 +57,41 @@ export const initiativeHooks = {
 		});
 	},
 };
+
+function endurance(document) {
+	const value = document?.actor?.system.attributes?.end?.value;
+	return Number.isFinite(value) ? Math.max(0, Math.trunc(value)) : null;
+}
+
+export function checkGridMovement(document, movement) {
+	// Foundry records participant movement in combat and resets it at turn start.
+	if (!movement.recorded || !gridEnabled() || document.parent.grid.isGridless) {
+		return;
+	}
+	const normal = endurance(document);
+	const moving = movement.passed.spaces + movement.pending.spaces;
+	if (normal === null || !moving) {
+		return;
+	}
+	const sprint = movement.passed.waypoints.some(p => p.action === "falloutSprint")
+		|| movement.pending.waypoints.some(p => p.action === "falloutSprint");
+	const limit = normal * (sprint ? 2 : 1);
+	const used = movement.history.spaces;
+	if (used + moving > limit) {
+		ui.notifications.warn(game.i18n.format("FALLOUT.Grid.Limit", {
+			used, limit, remaining: Math.max(0, limit - used), sprint: normal * 2,
+		}));
+		return false;
+	}
+}
+
+export function registerGridMovement() {
+	CONFIG.Token.movement.actions.falloutSprint = {
+		label: "FALLOUT.Grid.Sprint",
+		icon: "fa-solid fa-person-running",
+		order: 0.5,
+		terrainAction: "walk",
+		canSelect: token => gridEnabled() && endurance(token) !== null,
+	};
+	Hooks.on("preMoveToken", checkGridMovement);
+}

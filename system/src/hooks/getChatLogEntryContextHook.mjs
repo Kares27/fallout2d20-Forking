@@ -1,42 +1,35 @@
+function salvageData(li) {
+	const message = game.messages.get(li.dataset.messageId);
+	const data = message?.flags.fallout?.salvage ?? message?.flags.data;
+	return data?.type === "salvage-junk" ? data : null;
+}
+
+function salvageSeconds(data) {
+	if (!data || !game.user.isGM) {
+		return 0;
+	}
+	const seconds = data.timeToSalvageMins * 60;
+	return Number.isFinite(seconds) ? Math.max(0, seconds) : 0;
+}
+
 export const getChatLogEntryContextHook = {
 	attach: () => {
-		fallout.debug("Attaching getChatLogEntryContext hook");
-
-		Hooks.on("getChatLogEntryContext", (html, options) => {
-			fallout.debug("Running getChatLogEntryContext hook");
-
-			const canAdvanceTime = function(li) {
-				const message = game.messages.get(li.attr("data-message-id"));
-				const messageData = message.flags.data;
-
-				return (game.user.isGM && messageData?.type === "salvage-junk");
-			};
-
+		Hooks.on("getChatMessageContextOptions", (app, options) => {
 			options.push({
-				name: game.i18n.localize("FALLOUT.APP.SalvageJunk.AdvanceGameTime"),
-				icon: "<i class=\"fas fa-clock\"></i>",
-				condition: canAdvanceTime,
-				callback: li => {
-					const message = game.messages.get(li.attr("data-message-id"));
-					const messageData = message.flags.data;
-
-					if (messageData.type !== "salvage-junk") {
+				label: "FALLOUT.APP.SalvageJunk.AdvanceGameTime",
+				icon: "fa-solid fa-clock",
+				visible: li => salvageSeconds(salvageData(li)) > 0,
+				onClick: async (event, li) => {
+					const data = salvageData(li);
+					const seconds = salvageSeconds(data);
+					if (!seconds) {
 						return;
 					}
-
-					game.time.advance(messageData.timeToSalvageMins * 60);
-
-					return ui.notifications.info(
-						game.i18n.format(
-							"FALLOUT.APP.SalvageJunk.gameTimeAdvanced",
-							{time: messageData.timeToSalvage}
-						),
-						{permanent: false}
-					);
+					await game.time.advance(seconds);
+					const time = data.timeToSalvage;
+					ui.notifications.info(game.i18n.format("FALLOUT.APP.SalvageJunk.gameTimeAdvanced", {time}));
 				},
 			});
-
-			options.sort((a, b) => a.name.localeCompare(b.name));
 		});
 	},
 };

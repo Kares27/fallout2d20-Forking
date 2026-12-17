@@ -8,13 +8,17 @@
 		</p>
 		<p class="text-center">
 			{{localize "FALLOUT.APP.SalvageJunk.time"
-				time=timeToProcess
+				time=timeToSalvage
 			}}
 		</p>
+		{{#if scheduleText}}
+			<p class="text-center">{{scheduleText}}</p>
+		{{/if}}
 		<div class="dialog-inputs">
 			<input
 				type="range"
 				name="junkToProcess"
+				data-dtype="Number"
 				min="{{minJunk}}"
 				max="{{maxJunk}}"
 				value="{{junkToProcess}}"
@@ -24,7 +28,7 @@
 	</section>
 
 	<footer>
-		<button class="fallout-button start-salvaging-button">
+		<button type="button" class="fallout-button start-salvaging-button">
 			<i class="fa-solid fa-screwdriver-wrench"></i> {{localize "FALLOUT.APP.SalvageJunk.start"}}
 		</button>
 	</footer>

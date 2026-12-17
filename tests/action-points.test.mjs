@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { Roller2D20 } from "../system/src/roller/Roller2D20.mjs";
-import { claimAP } from "../system/src/system/ActionPoints.mjs";
+import { claimAP } from "../system/src/system/FalloutChat.mjs";
 
 const player = {id: "p", isGM: false};
 const gm = {id: "gm", isGM: true, isActiveGM: true};

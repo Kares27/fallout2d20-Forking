@@ -17,6 +17,9 @@
 				{{timeToSalvage}}
 			</span>
 		</div>
+		{{#if scheduleText}}
+			<div class="text-center">{{scheduleText}}</div>
+		{{/if}}
 		<div>
 			<p class="success-plaq">
 				{{localize "FALLOUT.TEMPLATES.Successes"}}: {{repair.successes}}

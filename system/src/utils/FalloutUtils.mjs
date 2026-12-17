@@ -1,3 +1,5 @@
+import { BANDS } from "../config.mjs";
+
 const LBS_TO_KGS = 0.4535924;
 
 export default class FalloutUtils {
@@ -335,4 +337,71 @@ export default class FalloutUtils {
 			await document.sheet.render(true);
 		}
 	}
+}
+
+export const combatLabel = key => game.i18n.localize(`FALLOUT.Combat.${key}`);
+export const nonNegativeInt = value => Math.max(0, Math.trunc(Number(value) || 0));
+
+// Grid distance and weapon range.
+export function rangeModifier(ranges, weaponRange, spaces) {
+	if (spaces < (ranges.minimum ?? 1)) {
+		return 0;
+	}
+	const row = BANDS.indexOf(weaponRange);
+	const column = ranges.limits.filter(limit => spaces > limit).length;
+	return ranges.modifiers[row]?.[column] ?? 0;
+}
+
+// A linked actor can have multiple tokens. Never guess which copy fired.
+export function attackOrigin(actor) {
+	if (!actor || !canvas.ready || !canvas.grid || canvas.grid.isGridless) {
+		return null;
+	}
+	if (actor.token) {
+		return actor.token.parent === canvas.scene ? actor.token.object : null;
+	}
+	const tokens = actor.getActiveTokens();
+	const controlled = tokens.filter(token => token.controlled);
+	return controlled.length === 1 ? controlled[0] : tokens.length === 1 ? tokens[0] : null;
+}
+
+function occupiedCells(token) {
+	if (token.document.width > 1 || token.document.height > 1) {
+		const offsets = token.document.getOccupiedGridSpaceOffsets();
+		if (offsets.length) {
+			return offsets.map(({i, j}) => ({i, j}));
+		}
+	}
+	return [canvas.grid.getOffset({x: token.center.x, y: token.center.y})];
+}
+
+export function gridDistance(origin, target) {
+	const destination = occupiedCells(target);
+	let spaces = Infinity;
+	for (const start of occupiedCells(origin)) {
+		for (const end of destination) {
+			spaces = Math.min(spaces, canvas.grid.measurePath([start, end]).spaces);
+		}
+	}
+	return spaces;
+}
+
+// Hit locations shared by rolls, damage and persistent effects.
+export function locationTable(actor) {
+	const table = actor?.type === "vehicle"
+		? CONFIG.FALLOUT[`VEHICLE_${actor.system.bodyType.toUpperCase()}_VALUES`]
+		: CONFIG.FALLOUT.BODY_VALUES;
+	return Object.entries(table ?? {}).filter(([part]) => !actor || actor.system.body_parts[part]);
+}
+
+export function locationAt(actor, roll) {
+	return locationTable(actor).find(([, range]) => {
+		const [min, max = min] = range.split("-").map(Number);
+		return roll >= min && roll <= max;
+	})?.[0];
+}
+
+export function locationName(actor, part) {
+	const body = ["vehicle", "robot"].includes(actor.type) ? actor.type : actor.system.bodyType;
+	return game.i18n.localize(`FALLOUT.BodyTypes.${body}.${part}`);
 }

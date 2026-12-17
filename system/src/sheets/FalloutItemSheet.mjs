@@ -2,7 +2,7 @@ import {
 	onManageActiveEffect,
 	prepareActiveEffectCategories,
 } from "../effects.mjs";
-import { frameHeat, heatState, warnIfOverheated } from "../system/FrameHeat.mjs";
+import { frameHeat, heatState, warnIfOverheated } from "../system/FalloutConditionTracker.mjs";
 
 
 /**

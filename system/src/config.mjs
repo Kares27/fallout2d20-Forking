@@ -524,6 +524,31 @@ FALLOUT.RANGES = {
 	extreme: "FALLOUT.RANGE.extreme",
 };
 
+export const BANDS = Object.keys(FALLOUT.RANGES);
+export const DEFAULT_GRID_RANGES = {
+	minimum: 1,
+	limits: [6, 13, 20],
+	modifiers: BANDS.map((_, row) => BANDS.map((_, col) => Math.abs(row - col))),
+};
+
+export const gridEnabled = () => game.settings.get("fallout", "gridBasedGameplay");
+
+export function gridRanges() {
+	const ranges = game.settings.get("fallout", "gridRanges");
+	const {minimum = 1, limits, modifiers} = ranges ?? {};
+	if (!Number.isSafeInteger(minimum) || minimum < 0
+		|| !Array.isArray(limits) || limits.length !== 3
+		|| !limits.every((n, i) => Number.isSafeInteger(n) && n > (limits[i - 1] ?? minimum - 1))
+		|| !Array.isArray(modifiers) || modifiers.length !== 4
+		|| !modifiers.every(row => Array.isArray(row) && row.length === 4
+			&& row.every(Number.isSafeInteger))) {
+		return DEFAULT_GRID_RANGES;
+	}
+	return ranges;
+}
+
+export const combatEnabled = () => game.settings.get("fallout", "combatAutomation");
+
 FALLOUT.RARITIES = {
 	common: "FALLOUT.actor.inventory.materials.common",
 	uncommon: "FALLOUT.actor.inventory.materials.uncommon",

@@ -26,6 +26,13 @@
 		{{/unless}}
 	</div>
 	<div class="form-group">
+		<label for="fallout-limit-junk">{{localize "FALLOUT.Homebrew.LimitJunkSalvage"}}</label>
+		<div class="form-fields">
+			<input id="fallout-limit-junk" name="limitJunkSalvage" type="checkbox" {{checked limitJunkSalvage}}>
+		</div>
+		<p class="hint">{{localize "FALLOUT.Homebrew.LimitJunkSalvageHint"}}</p>
+	</div>
+	<div class="form-group">
 		<label for="fallout-frame-heat">{{localize "FALLOUT.FrameHeat.Title"}}</label>
 		<div class="form-fields">
 			<input id="fallout-frame-heat" name="powerArmorHeat" type="checkbox" {{checked powerArmorHeat}}>

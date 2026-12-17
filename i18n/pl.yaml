@@ -41,6 +41,7 @@ FALLOUT.APP.SalvageJunk.AdvanceGameTime: Przyspiesz Czas Gry
 FALLOUT.APP.SalvageJunk.error.noJunkToSalvage: Nie masz żadnych śmieci do odzyskania
 FALLOUT.APP.SalvageJunk.gameTimeAdvanced: Czas gry przyśpieszony o {time}
 FALLOUT.APP.SalvageJunk.Items: Przedmioty
+FALLOUT.APP.SalvageJunk.schedule: "Praca {work} · Przerwy {rest}"
 FALLOUT.APP.SalvageJunk.selectedAmount: Rozbierasz {amount} z {max} śmieci
 FALLOUT.APP.SalvageJunk.start: Rozpocznij odzyskiwanie
 FALLOUT.APP.SalvageJunk.time: Zajmie Ci to {time}
@@ -307,6 +308,8 @@ FALLOUT.VEHICLE.fuel.partial: Częściowo pełny
 FALLOUT.VEHICLE.fuel.reserve: Rezerwa
 FALLOUT.VEHICLE.fuel.empty: Pusty zbiornik
 FALLOUT.Homebrew.Hint: Skonfiguruj dodatkowe zasady dla tego świata.
+FALLOUT.Homebrew.LimitJunkSalvage: Rozkładanie złomu do 8 godzin dziennie
+FALLOUT.Homebrew.LimitJunkSalvageHint: Każda sztuka zajmuje 10 minut. Po każdych 48 sztukach system dolicza 16 godzin przerwy, jeśli w partii został jeszcze złom. Każda partia jest liczona osobno.
 FALLOUT.Homebrew.RecoverAmmo: Zachowuj łuski i rozładowaną amunicję
 FALLOUT.Homebrew.RecoverAmmoHint: Przy automatycznym odliczaniu amunicji każdy zużyty nabój pozostawia łuskę. Rdzenie fuzyjne i pozostałe przedmioty wielostrzałowe trafiają na osobny stos po całkowitym rozładowaniu.
 FALLOUT.Homebrew.AutomaticAmmoOff: Aby ta zasada działała, włącz Ammunition Calculation w ustawieniach systemu.

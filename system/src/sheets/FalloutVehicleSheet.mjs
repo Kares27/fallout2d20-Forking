@@ -1,5 +1,5 @@
 import FalloutBaseActorSheet from "./FalloutBaseActorSheet.mjs";
-import { captureImpact } from "../system/CombatDamage.mjs";
+import { captureImpact } from "../roller/Roller2D20.mjs";
 
 // Convert a coarse fuel state only on first use or an explicit dropdown change.
 const FUEL_FRACTIONS = [1, 0.6, 0.2, 0];

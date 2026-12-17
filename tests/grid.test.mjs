@@ -1,10 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {
-	BANDS, DEFAULT_GRID_RANGES, checkGridMovement, gridRanges, rangeModifier,
-} from "../system/src/system/GridGameplay.mjs";
-import { adjustAttack, prepareAttack, captureImpact } from "../system/src/system/CombatDamage.mjs";
-import { Roller2D20 } from "../system/src/roller/Roller2D20.mjs";
+import { BANDS, DEFAULT_GRID_RANGES, gridRanges } from "../system/src/config.mjs";
+import { checkGridMovement } from "../system/src/hooks/initiativeHooks.mjs";
+import { adjustAttack, prepareAttack, captureImpact, Roller2D20 } from "../system/src/roller/Roller2D20.mjs";
+import { rangeModifier } from "../system/src/utils/FalloutUtils.mjs";
 
 function setup() {
 	const settings = {

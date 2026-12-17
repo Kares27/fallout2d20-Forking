@@ -1,4 +1,4 @@
-import { captureImpact } from "../system/CombatDamage.mjs";
+import { captureImpact } from "./Roller2D20.mjs";
 
 export class DialogD6 extends Dialog {
 

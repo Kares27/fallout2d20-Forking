@@ -1,5 +1,5 @@
 import FalloutBaseActorSheet from "./FalloutBaseActorSheet.mjs";
-import { preparePowerArmorDisplay } from "../system/PowerArmor.mjs";
+import { preparePowerArmorDisplay } from "../system/FalloutConditionTracker.mjs";
 
 export default class FalloutPcSheet extends FalloutBaseActorSheet {
 

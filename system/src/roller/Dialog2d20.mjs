@@ -1,4 +1,4 @@
-import { adjustAttack, prepareAttack } from "../system/CombatDamage.mjs";
+import { adjustAttack, prepareAttack } from "./Roller2D20.mjs";
 
 export class Dialog2d20 extends Dialog {
 

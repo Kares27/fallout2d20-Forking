@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
 	changeFrameHeat, equippedFrameHeat, frameHeat, heatState, warnIfOverheated,
-} from "../system/src/system/FrameHeat.mjs";
+} from "../system/src/system/FalloutConditionTracker.mjs";
 
 function setup() {
 	const warnings = [];

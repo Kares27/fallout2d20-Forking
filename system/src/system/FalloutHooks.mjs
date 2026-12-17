@@ -6,10 +6,11 @@ import { initiativeHooks } from "../hooks/initiativeHooks.mjs";
 import { itemPilesReadyHook } from "../hooks/itemPilesReadyHook.mjs";
 import { preCreateItemHook } from "../hooks/preCreateItemHook.mjs";
 import { readyHook } from "../hooks/readyHook.mjs";
-import { renderActiveEffectConfigHook } from "../hooks/renderActiveEffectConfigHook.mjs";
 import { renderChatMessageHTMLHook } from "../hooks/renderChatMessageHTMLHook.mjs";
 import { settlementActorUpdateHooks } from "../hooks/settlementActorUpdateHooks.mjs";
 import { setupHook } from "../hooks/setupHook.mjs";
+import { onDamageTurnEnd, renderActiveEffectConfigHook } from "../effects.mjs";
+import { rememberHealth, showHealthChange } from "./FalloutConditionTracker.mjs";
 
 export const FalloutHooks = {
 	attach: () => {
@@ -33,5 +34,10 @@ export const FalloutHooks = {
 		for (const listener of listeners) {
 			listener.attach();
 		}
+
+		Hooks.on("combatTurnChange", onDamageTurnEnd);
+		Hooks.on("drawToken", rememberHealth);
+		Hooks.on("canvasReady", () => canvas.tokens.placeables.forEach(rememberHealth));
+		Hooks.on("updateActor", showHealthChange);
 	},
 };

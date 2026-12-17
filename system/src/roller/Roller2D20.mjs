@@ -1,7 +1,8 @@
+import { BANDS, combatEnabled, gridEnabled, gridRanges } from "../config.mjs";
+import { recoveryEffect } from "../effects.mjs";
 import {
-	captureImpact, chatLocations, prepareAttack, rollLocations,
-} from "../system/CombatDamage.mjs";
-import { recoveryEffect } from "../system/CombatEffects.mjs";
+	attackOrigin, gridDistance, locationAt, locationName, nonNegativeInt, rangeModifier,
+} from "../utils/FalloutUtils.mjs";
 
 export class Roller2D20 {
 	dicesRolled = [];
@@ -581,4 +582,100 @@ export class Roller2D20 {
 		}
 		return { whisper, blind };
 	}
+}
+
+// Attack targets and difficulty.
+export function getTargets(origin = null, weaponRange = null) {
+	const ranges = origin ? gridRanges() : null;
+	return Array.from(game.user.targets ?? [])
+		.filter(token => token.actor?.system.health && token.actor.system.body_parts)
+		.map(token => ({
+			uuid: token.document.uuid,
+			name: token.name,
+			defense: nonNegativeInt(token.actor.system.defense?.value ?? 1),
+			...(origin && {
+				rangeModifier: rangeModifier(ranges, weaponRange, gridDistance(origin, token)),
+			}),
+		}));
+}
+
+export function prepareAttack(actor, item) {
+	if (item?.type !== "weapon" || (!combatEnabled() && !gridEnabled())) {
+		return null;
+	}
+	const {range, weaponType} = item.system;
+	const measure = gridEnabled() && BANDS.includes(range)
+		&& !["meleeWeapons", "unarmed"].includes(weaponType);
+	const origin = measure ? attackOrigin(actor ?? item.actor) : null;
+	const targets = getTargets(origin, range);
+	if (measure && !origin && targets.length) {
+		ui.notifications.warn(game.i18n.localize("FALLOUT.Grid.NoOrigin"));
+	}
+	for (const target of targets) {
+		target.difficulty = nonNegativeInt(target.defense + (target.rangeModifier ?? 0));
+	}
+	return {weapon: item.uuid, targets};
+}
+
+// The editable field refers to the first target. Apply the same situational
+// adjustment to every target, preserving their individual defenses and ranges.
+export function adjustAttack(attack, difficulty) {
+	if (!attack?.targets.length) {
+		return attack;
+	}
+	const adjustment = difficulty - attack.targets[0].difficulty;
+	return {
+		...attack,
+		targets: attack.targets.map(target => ({
+			...target, difficulty: nonNegativeInt(target.difficulty + adjustment),
+		})),
+	};
+}
+
+export function captureImpact(attack) {
+	if (!combatEnabled()) {
+		return null;
+	}
+	return {
+		targets: attack?.targets.length ? attack.targets.filter(t => t.hit) : getTargets(),
+		locations: attack?.location ? [attack.location] : [],
+	};
+}
+
+// Keep the original locations when adding or re-rolling combat dice.
+async function rollLocations(previous, count) {
+	const locations = previous.slice(0, count);
+	if (locations.length < count) {
+		const roll = await new Roll(`${count - locations.length}dh`).evaluate();
+		locations.push(...roll.dice[0].results.map(die => die.result));
+		await Roller2D20.showDiceSoNice(roll);
+	}
+	return locations;
+}
+
+// Use the same location tables as damage resolution. Without a target, show
+// the possible names for the location die without repeating identical labels.
+export function chatLocations(rolls, targets = []) {
+	const groups = new Map();
+	for (const target of targets.length ? targets : [null]) {
+		const actor = target?.uuid ? fromUuidSync(target.uuid)?.actor : null;
+		const labels = rolls.map(roll => {
+			const part = locationAt(actor, roll);
+			if (!part) {
+				return String(roll);
+			}
+			const names = actor ? [locationName(actor, part)]
+				: Object.keys(CONFIG.FALLOUT.BODY_TYPES).map(body =>
+					game.i18n.localize(`FALLOUT.BodyTypes.${body}.${part}`)
+				);
+			return `(${roll}) ${[...new Set(names)].join(" / ")}`;
+		}).join(" · ");
+		if (!groups.has(labels)) {
+			groups.set(labels, {labels, targets: []});
+		}
+		if (target) {
+			groups.get(labels).targets.push(target);
+		}
+	}
+	return [...groups.values()];
 }

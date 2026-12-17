@@ -1,12 +1,15 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { FALLOUT } from "../system/src/config.mjs";
-import { applyDamagePlan, captureImpact, chatLocations, getTargets, locationAt, planDamage } from "../system/src/system/CombatDamage.mjs";
-import { preparePowerArmorDisplay } from "../system/src/system/PowerArmor.mjs";
-import { applyConditions, onDamageTurnEnd, testPersistent } from "../system/src/system/CombatEffects.mjs";
-import { bindDamageButtons, canApply, directTargets, applyDamageRequest } from "../system/src/system/CombatChat.mjs";
-import { rememberHealth, showHealthChange } from "../system/src/system/HealthText.mjs";
-import { Roller2D20 } from "../system/src/roller/Roller2D20.mjs";
+import { applyConditions, onDamageTurnEnd, testPersistent } from "../system/src/effects.mjs";
+import { captureImpact, chatLocations, getTargets, Roller2D20 } from "../system/src/roller/Roller2D20.mjs";
+import {
+	applyDamagePlan, planDamage, preparePowerArmorDisplay, rememberHealth, showHealthChange,
+} from "../system/src/system/FalloutConditionTracker.mjs";
+import {
+	applyDamageRequest, bindDamageButtons, canApply, directTargets,
+} from "../system/src/system/FalloutChat.mjs";
+import { locationAt } from "../system/src/utils/FalloutUtils.mjs";
 import model from "../system/template.json" with {type: "json"};
 
 globalThis.CONFIG = {FALLOUT};
